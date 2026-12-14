@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#223a82">
+<title>Dashboard interactivo y dinámico Nestlé | Venejugos</title>
+<link rel="icon" type="image/png" href="assets/venejugos.png">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f6fc;
+  --white: #fff;
+  --ink: #17244a;
+  --muted: #4d5d78;
+  --line: #dce4f1;
+  --navy: #223a82;
+  --primary: #ad201c;
+  --red: #e52520;
+  --blue: #223a82;
+  --sky: #3192d0;
+  --mint: #e8e33d;
+  --positive-bg: #e7f2fd;
+  --amber: #62241f;
+  --amber-bg: #f8f6cd;
+  --danger: #a61c18;
+  --danger-bg: #fbeae7;
+  --shadow: 0 3px 6px #17244a08, 0 10px 24px #17244a06;
+  --display-font: "Helvetica Now", "Helvetica Now Display", "Helvetica Neue", Arial, sans-serif;
+  --body-font: "Helvetica Thai", "Helvetica Now Text", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--body-font);
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button, input, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #246ca1; outline-offset: 3px; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+[hidden] { display: none !important; }
+.wrap { width: min(100% - 72px, 1330px); margin-inline: auto; }
+header { background: var(--white); border-bottom: 1px solid var(--line); }
+.top { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-detail { font-size: 13px; color: var(--blue); font-weight: 720; }
+.actions { display: flex; align-items: center; gap: 9px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 13px; min-height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font-size: 13px; line-height: 1.3; font-weight: 720; white-space: nowrap; text-decoration: none; }
+.button:hover { background: #edf4fc; border-color: #b3c8e4; }
+.button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.button.primary:hover { background: #8a211d; }
+.button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.button.quiet:hover { background: #eaf1fa; color: var(--ink); }
+main { padding-block: 36px 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 505px); align-items: center; gap: 28px; margin-bottom: 22px; }
+.eyebrow { color: var(--primary); font-size: 11px; font-weight: 820; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
+h1 { margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.06; letter-spacing: -.062em; font-weight: 790; }
+.lead { margin: 12px 0 16px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.mode { display: inline-flex; align-items: center; min-height: 24px; gap: 6px; border-radius: 5px; background: #e8eef2; color: #41576b; padding: 4px 8px; font-size: 11px; font-weight: 760; }
+.mode.demo { background: var(--amber-bg); color: #79500d; }
+.dot { height: 6px; width: 6px; background: currentColor; border-radius: 50%; display: inline-block; flex: none; }
+.calendar { background: radial-gradient(ellipse at 100% 0%, #245a9c, transparent 70%), var(--navy); color: white; border-radius: 15px; padding: 15px 20px 17px; box-shadow: var(--shadow); }
+.calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #ffffff24; }
+.period-control { display: flex; align-items: center; gap: 5px; }
+.calendar .button { background: #ffffff0d; color: #fff; border-color: #ffffff29; min-height: 30px; padding: 5px 8px; }
+.calendar .button:hover { background: #ffffff23; }
+.calendar .button:focus-visible { outline-color: var(--mint); }
+.calendar .period-name { border-color: transparent; background: transparent; font-size: 14px; }
+.calendar .arrow { min-width: 29px; font-size: 17px; padding: 0 4px 2px; }
+.cut { color: #bdd2db; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.calendar-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 13px 0 11px; }
+.calendar-stats > div + div { border-left: 1px solid #ffffff24; padding-left: 15px; }
+.calendar-stats strong { display: block; font-size: 25px; letter-spacing: -.035em; line-height: 1.06; font-variant-numeric: tabular-nums; }
+.calendar-stats > div:last-child strong { color: var(--mint); }
+.calendar-stats span { display: block; margin-top: 3px; color: #c4d6df; font-size: 10px; font-weight: 660; }
+.segments { display: flex; gap: 4px; height: 5px; }
+.segments span { background: #ffffff26; flex: 1; border-radius: 3px; }
+.segments span.elapsed { background: var(--mint); }
+.overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 19px; }
+.metric-card { --accent: #a81c18; --soft: #fdebe8; --bar: #e52520; text-align: left; min-width: 0; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 13px; box-shadow: var(--shadow); }
+.metric-card:nth-child(2) { --accent: #223a82; --soft: #e8f1ff; --bar: #223a82; }
+.metric-card:nth-child(3) { --accent: #165980; --soft: #e1f3ff; --bar: #3192d0; }
+.metric-card:nth-child(4) { --accent: #223a82; --soft: #e7effb; }
+.metric-card.transfer { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.transfer-summary { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.metric-card:hover { border-color: var(--accent); }
+.metric-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.metric-top { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 760; }
+.symbol { flex: none; width: 28px; height: 27px; display: inline-grid; place-items: center; background: var(--soft); color: var(--accent); border-radius: 7px; font-size: 15px; font-weight: 800; }
+.symbol.trend::before {
+  content: "";
+  width: 15px;
+  height: 13px;
+  background: currentColor;
+  clip-path: polygon(0 75%, 35% 36%, 57% 55%, 83% 18%, 65% 18%, 65% 5%, 100% 5%, 100% 47%, 88% 47%, 88% 30%, 59% 75%, 36% 54%, 10% 88%);
+}
+.card-arrow { margin-left: auto; flex: none; color: var(--accent); font-size: 17px; line-height: 1; }
+.metric-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; margin-top: 9px; }
+.metric-main strong { font-size: 27px; font-weight: 790; letter-spacing: -.055em; font-variant-numeric: tabular-nums; line-height: 1; }
+.metric-main span { color: var(--muted); font-size: 11px; font-weight: 650; }
+.metric-bottom { margin-top: 11px; display: grid; grid-template-columns: minmax(16px, 1fr) auto; align-items: center; gap: 10px; }
+.metric-rail { height: 5px; border-radius: 4px; overflow: hidden; background: #e8eef2; }
+.metric-rail span { display: block; height: 100%; background: var(--bar); border-radius: inherit; }
+.metric-bottom output { color: var(--accent); font-weight: 760; font-size: 11px; white-space: nowrap; }
+.sheet { background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: clip; }
+.sheet-header { padding: 16px 19px 14px; display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+h2 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -.036em; }
+.sheet-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.sheet-tools { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.adjustment { font-size: 11px; color: var(--muted); font-weight: 750; padding: 6px 9px; white-space: nowrap; border-radius: 5px; background: #edf2f5; }
+.adjustment input { width: 52px; border: 1px solid var(--line); border-radius: 4px; padding: 4px; margin: 0 3px; }
+.client-grid { padding: 0 19px 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.client-box { background: #f4f7f9; border: 1px solid #e2eaf0; padding: 10px 12px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.client-box strong { font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.client-box input { width: min(84px, 100%); }
+.scroll { overflow: auto; scrollbar-color: #a4b7c5 #edf2f5; }
+table { width: 100%; min-width: 935px; border-collapse: separate; border-spacing: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.activation { min-width: 1035px; }
+table.editable { min-width: 1070px; }
+table.activation.editable { min-width: 1170px; }
+th, td { padding: 8px 11px; text-align: right; white-space: nowrap; }
+td { height: 36px; border-bottom: 1px solid #eaf0f3; }
+thead th { background: var(--navy); color: white; font-size: 10px; letter-spacing: .023em; font-weight: 730; height: 35px; }
+tbody tr:nth-child(even) { background: #f6f9fa; }
+tbody tr:hover { background: #edf6ff; }
+th:first-child, td:first-child { padding-left: 19px; text-align: left; }
+th:last-child, td:last-child { padding-right: 19px; }
+table th.scope-left, table td.scope-left { text-align: left; }
+td.category { font-weight: 760; white-space: normal; min-width: 120px; }
+thead th:first-child, tfoot th:first-child, td.category { position: sticky; inset-inline-start: 0; z-index: 1; }
+td.category { background: white; }
+tbody tr:nth-child(even) td.category { background: #f6f9fa; }
+tbody tr:hover td.category { background: #edf6ff; }
+td.category div { display: flex; align-items: center; gap: 8px; }
+td.category .bullet { width: 6px; height: 6px; border-radius: 50%; background: #3192d0; flex: none; }
+td.current { color: #223a82; font-weight: 740; }
+td.empty { text-align: center; padding: 25px 12px; color: var(--muted); }
+tfoot th, tfoot td { color: #112839; background: #e9f0f3; border-block: 1px solid #dae4eb; font-weight: 800; height: 37px; }
+tfoot th { font-size: 11px; }
+.chip { min-width: 45px; text-align: center; font-weight: 790; padding: 3px 7px; border-radius: 5px; background: #edf1f3; color: #4e6272; display: inline-block; }
+.chip.good { color: var(--primary); background: var(--positive-bg); }
+.chip.warn { color: var(--amber); background: var(--amber-bg); }
+.chip.low { color: var(--danger); background: var(--danger-bg); }
+.cell-input { min-width: 0; padding: 5px 6px; background: white; border: 1px solid #bdced8; border-radius: 5px; color: var(--ink); font-size: 12px; width: 86px; }
+.cell-input[type=number] { text-align: right; }
+.cell-input[type=text] { width: 135px; text-align: left; }
+.cell-input:invalid { border-color: #b13742; background: #fff0f2; }
+.cell-input::placeholder { color: #617488; }
+.remove { border: 1px solid transparent; background: transparent; border-radius: 5px; color: #62241f; min-width: 28px; min-height: 27px; font-size: 17px; line-height: 1; }
+.remove:hover { background: #fae7ea; border-color: #f0ccd1; }
+.scroll-hint { display: none; }
+.sheet-footer { padding: 10px 19px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legend .low { color: var(--danger); }
+.legend .warn { color: var(--amber); }
+.legend .good { color: var(--primary); }
+.page-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px 18px; color: var(--muted); font-size: 11px; }
+.page-footer button { color: var(--primary); border: 0; padding: 5px 0; background: transparent; font-weight: 730; }
+.page-footer button:hover { text-decoration: underline; }
+#save-state.error { color: var(--danger); font-weight: 750; }
+dialog { width: min(500px, calc(100% - 28px)); max-height: calc(100vh - 32px); padding: 21px; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); box-shadow: 0 24px 70px #223a8240; }
+dialog::backdrop { background: #0b182c8c; }
+dialog p, dialog li { color: var(--muted); font-size: 13px; line-height: 1.5; }
+dialog ul { padding-left: 20px; }
+dialog li + li { margin-top: 7px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.form-grid label { display: grid; gap: 5px; font-size: 12px; font-weight: 730; min-width: 0; }
+.form-grid input { padding: 8px; width: 100%; background: white; color: var(--ink); border: 1px solid #bdced8; border-radius: 6px; min-width: 0; }
+.import-panel .sheet-header { align-items: flex-start; }
+.import-body { padding: 0 19px 19px; }
+.import-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; }
+.import-source { padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: #f6f9fa; }
+.import-actions { display: flex; justify-content: flex-end; }
+.import-period { max-width: 240px; }
+.import-status { color: var(--primary); font-size: 13px; font-weight: 720; line-height: 1.5; }
+.import-fields { display: grid; gap: 12px; }
+.import-fields label { display: grid; gap: 5px; font-size: 12px; font-weight: 730; }
+.import-fields :is(input:not(.visually-hidden), textarea) { width: 100%; padding: 8px; border: 1px solid #bdced8; border-radius: 6px; color: var(--ink); background: white; }
+.import-fields textarea { resize: vertical; min-height: 78px; }
+.file-choice { display: flex; align-items: center; gap: 8px; border: 1px solid #bdced8; border-radius: 6px; background: white; padding: 6px; cursor: pointer; }
+.file-choice:focus-within { outline: 3px solid #246ca1; outline-offset: 3px; }
+.file-choice strong { flex: none; border-radius: 4px; background: #e7f2fd; color: var(--primary); padding: 5px 8px; }
+#import-file-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 550; color: var(--muted); }
+.import-preview { max-height: 420px; border: 1px solid var(--line); border-radius: 7px; }
+.import-preview table { min-width: 425px; }
+.import-preview thead th { position: sticky; top: 0; }
+.import-preview td { height: 29px; }
+#import-message { margin: 15px 0 8px; }
+#import-message.error { color: var(--danger); font-weight: 730; }
+#import-help { margin: 11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 1500px) { main { padding-top: 42px; } }
+@media (max-width: 930px) {
+  .wrap { width: calc(100% - 40px); }
+  .hero { grid-template-columns: 1fr minmax(345px, 45%); gap: 18px; }
+  .calendar { padding-inline: 12px; }
+  .calendar-stats > div + div { padding-left: 9px; }
+}
+@media (max-width: 690px) {
+  .wrap { width: calc(100% - 28px); }
+  .top { gap: 8px; height: 62px; }
+  .brand { gap: 7px; }
+  .brand-detail { font-size: 10px; }
+  .actions { gap: 3px; }
+  .actions .button { padding-inline: 7px; min-height: 35px; font-size: 11px; }
+  main { padding-top: 22px; }
+  .hero { grid-template-columns: 1fr; gap: 17px; margin-bottom: 15px; }
+  .lead { margin: 8px 0 10px; }
+  .calendar { padding-inline: 14px; }
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; }
+  .metric-card.transfer { gap: 5px; }
+  .transfer-summary { font-size: 10px; }
+  .import-body { padding-inline: 12px; }
+  .import-columns { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .metric-card { padding: 8px; }
+  .metric-top { gap: 5px; flex-wrap: wrap; font-size: 11px; min-height: 47px; align-content: start; }
+  .metric-top .label { order: 2; width: 100%; line-height: 1.15; }
+  .metric-top .symbol { width: 22px; height: 20px; font-size: 12px; }
+  .metric-main { margin-top: 5px; }
+  .metric-main strong { font-size: 20px; }
+  .metric-main span { font-size: 9px; }
+  .metric-bottom { gap: 4px; margin-top: 6px; }
+  .metric-bottom output { font-size: 9px; }
+  .sheet-header { padding-inline: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .sheet-footer { padding-inline: 12px; flex-wrap: wrap; }
+  .scroll-hint { display: inline; }
+  .client-grid { padding-inline: 12px; gap: 5px; }
+  .client-box { flex-direction: column; align-items: flex-start; padding-inline: 7px; font-size: 10px; }
+  .client-box input { width: 100%; }
+  .import-preview table { min-width: 238px; }
+  .import-preview :is(th, td) { padding-inline: 5px; }
+  .import-preview th, .import-preview td:first-child { white-space: normal; }
+  .import-preview th { font-size: 9px; }
+}
+</style>
+<link rel="stylesheet" href="assets/identidad.css">
+</head>
+<body>
+<header>
+  <div class="top wrap">
+    <div class="brand">
+      <img class="brand-logo" src="assets/venejugos.png" width="360" height="243" alt="Venejugos">
+      <span class="brand-detail">Inteligencia comercial</span>
+    </div>
+    <div class="actions">
+      <button class="button quiet" id="mode-button" type="button"></button>
+      <button class="button primary" id="edit-button" type="button"></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Control mensual de ventas</p>
+      <h1 id="page-title">Seguimiento comercial <span>Nestlé</span></h1>
+      <p class="lead">Volumen, activaciones y proyección al cierre de mes.</p>
+      <span id="mode-badge" class="mode"></span>
+    </div>
+    <section class="calendar" aria-label="Calendario del período">
+      <div class="calendar-head">
+        <div class="period-control">
+          <button class="button arrow" id="previous" type="button" aria-label="Mes anterior">‹</button>
+          <button class="button period-name" id="calendar-button" type="button"></button>
+          <button class="button arrow" id="next" type="button" aria-label="Mes siguiente">›</button>
+        </div>
+        <span class="cut" id="cut-label"></span>
+      </div>
+      <div class="calendar-stats">
+        <div><strong id="workdays"></strong><span>Días hábiles</span></div>
+        <div><strong id="remaining"></strong><span>Días restantes</span></div>
+        <div><strong id="elapsed"></strong><span>Mes transcurrido</span></div>
+      </div>
+      <div class="segments" id="segments" aria-hidden="true"></div>
+    </section>
+  </section>
+  <nav class="overview" id="overview" aria-label="Cuadros del dashboard">
+    <button class="metric-card" type="button" data-tab="negotiations" aria-controls="sheet">
+      <span class="metric-top"><span class="symbol trend" aria-hidden="true"></span><span class="label">Negociaciones especiales</span><span class="card-arrow" aria-hidden="true">›</span></span>
+      <span class="metric-main"><strong></strong><span></span></span>
+      <span class="metric-bottom"><span class="metric-rail" aria-hidden="true"><span></span></span><output></output></span>
+    </button>
+    <button class="metric-card" type="button" data-tab="volume" aria-controls="sheet">
+      <span class="metric-top"><span class="symbol" aria-hidden="true">≋</span><span class="label">KPI en kilos</span><span class="card-arrow" aria-hidden="true">›</span></span>
+      <span class="metric-main"><strong></strong><span></span></span>
+      <span class="metric-bottom"><span class="metric-rail" aria-hidden="true"><span></span></span><output></output></span>
+    </button>
+    <button class="metric-card" type="button" data-tab="activation" aria-controls="sheet">
+      <span class="metric-top"><span class="symbol" aria-hidden="true">◎</span><span class="label">KPI de activaciones</span><span class="card-arrow" aria-hidden="true">›</span></span>
+      <span class="metric-main"><strong></strong><span></span></span>
+      <span class="metric-bottom"><span class="metric-rail" aria-hidden="true"><span></span></span><output></output></span>
+    </button>
+    <button class="metric-card transfer" type="button" data-tab="import" aria-controls="import-panel">
+      <span class="metric-top"><span class="symbol" aria-hidden="true">↑</span><span class="label">Carga de Excel</span><span class="card-arrow" aria-hidden="true">›</span></span>
+      <span class="transfer-summary">Adjuntar archivo o pegar celdas</span>
+    </button>
+  </nav>
+  <section class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheet-title"></h2>
+        <p class="sheet-subtitle" id="sheet-subtitle"></p>
+      </div>
+      <div class="sheet-tools" id="sheet-tools"></div>
+    </div>
+    <div class="client-grid" id="clients" hidden></div>
+    <div class="analysis-grid">
+      <section class="analysis-chart" aria-labelledby="analysis-title">
+        <div class="analysis-head">
+          <div>
+            <h3 id="analysis-title">Avance por categoría</h3>
+            <div class="analysis-legend"><span>Acumulado</span><span>Proyección</span></div>
+          </div>
+          <label class="chart-picker"><span class="visually-hidden">Escala del gráfico</span>
+            <select id="chart-mode">
+              <option value="percent">% de la meta</option>
+              <option value="amount">Valores absolutos</option>
+            </select>
+          </label>
+        </div>
+        <div id="chart-bars" class="chart-bars"></div>
+        <div id="chart-axis" class="chart-axis" aria-hidden="true"></div>
+      </section>
+      <section class="analysis-summary" aria-labelledby="summary-name">
+        <div class="summary-head"><h3 id="summary-name"></h3><button class="summary-reset" id="chart-reset" type="button" hidden>Ver total</button></div>
+        <dl class="summary-values">
+          <div><dt>Acumulado</dt><dd id="summary-actual"></dd></div>
+          <div><dt>Meta</dt><dd id="summary-goal"></dd></div>
+          <div><dt>Proyección</dt><dd id="summary-forecast"></dd></div>
+        </dl>
+        <div class="summary-rate"><span>Proyección frente a la meta</span><strong id="summary-rate"></strong></div>
+      </section>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="sheet-title">
+      <table id="table" aria-labelledby="sheet-title"></table>
+    </div>
+    <div class="sheet-footer">
+      <span><span id="sheet-note"></span> <span class="scroll-hint">Desliza la tabla para ver más columnas.</span></span>
+      <div class="legend" aria-label="Cumplimiento proyectado frente a la meta">
+        <span><i class="dot low"></i>Menos de 70 %</span>
+        <span><i class="dot warn"></i>70 a &lt;100 %</span>
+        <span><i class="dot good"></i>100 % o más</span>
+      </div>
+    </div>
+  </section>
+  <section id="import-panel" class="sheet import-panel" aria-labelledby="import-title" hidden>
+    <div class="sheet-header">
+      <div>
+        <h2 id="import-title">Carga de Excel</h2>
+        <p class="sheet-subtitle">Una sola carga actualiza Negociaciones especiales, KPI en kilos y KPI de activaciones.</p>
+      </div>
+    </div>
+    <div class="import-body">
+      <form id="import-form" class="import-fields">
+        <label class="import-period">Mes a actualizar<input type="month" id="import-month" required min="1900-01" max="2199-12"></label>
+        <div class="import-columns">
+          <div class="import-source">
+            <label>Archivo de Excel (.xlsx)
+              <span class="file-choice"><strong aria-hidden="true">Elegir archivo</strong><span id="import-file-name" aria-hidden="true">Ningún archivo seleccionado</span>
+                <input class="visually-hidden" type="file" id="import-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+              </span>
+            </label>
+            <p id="import-help">Acepta el Reporte General o un resumen con <strong>Categoría</strong>, <strong>Venta kg</strong> y <strong>Clientes activados</strong>. Para separar las ventas, usa <strong>Negociaciones kg</strong> y <strong>KPI kg</strong>.</p>
+          </div>
+          <div class="import-source import-fields">
+            <label>Celdas copiadas de Excel
+              <textarea id="import-text" rows="3" placeholder="Categoría    Venta kg    Clientes activados"></textarea>
+            </label>
+            <div class="import-actions">
+              <button class="button" id="process-text" type="submit" disabled>Procesar celdas</button>
+            </div>
+          </div>
+        </div>
+      </form>
+      <p class="import-status" id="import-message" role="status" hidden></p>
+      <div id="import-preview" class="scroll import-preview" tabindex="0" role="region" aria-label="Resultado de la carga" hidden>
+        <table id="import-table" aria-label="Datos actualizados"></table>
+      </div>
+    </div>
+  </section>
+  <footer class="page-footer">
+    <span id="save-state" role="status"></span>
+    <button type="button" id="method-button">Cómo se calcula</button>
+  </footer>
+</main>
+<dialog id="calendar-dialog" aria-labelledby="calendar-title">
+  <form id="calendar-form">
+    <h2 id="calendar-title">Período y fecha de corte</h2>
+    <p>Por defecto se cuentan los días de lunes a viernes hasta el corte inclusive. Puedes indicar ambos valores manualmente para descontar feriados o ajustar el calendario comercial.</p>
+    <div class="form-grid">
+      <label>Mes<input type="month" id="period-input" required min="1900-01" max="2199-12"></label>
+      <label>Corte de ventas<input type="date" id="cut-input"></label>
+      <label>Días hábiles del mes<input type="number" step="1" min="0" max="31" id="total-input"></label>
+      <label>Días hábiles transcurridos<input type="number" step="1" min="0" max="31" id="elapsed-input"></label>
+    </div>
+    <p>Deja ambos campos de días vacíos para usar el calendario automático. Con el corte vacío se usa el día de hoy para el mes en curso y el último día para meses pasados.</p>
+    <div class="dialog-actions">
+      <button class="button" type="button" data-close="calendar-dialog">Cancelar</button>
+      <button class="button primary" type="submit">Aplicar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="method-dialog" aria-labelledby="method-title">
+  <h2 id="method-title">Cálculos del tablero</h2>
+  <ul>
+    <li><strong>Proyección al cierre.</strong> Divide el acumulado entre los días hábiles transcurridos y multiplícalo por los días hábiles del mes.</li>
+    <li><strong>Negociaciones.</strong> La cuota ajustada suma el margen a la cuota base. Los porcentajes y faltantes se miden contra la cuota ajustada. El margen inicial es 2 % y se puede editar.</li>
+    <li><strong>KPI en kilos.</strong> Los porcentajes y faltantes se miden contra la cuota ajustada. En ambos cuadros de kilos, la meta diaria divide el faltante actual entre los días hábiles restantes.</li>
+    <li><strong>Activaciones.</strong> La meta es la base seleccionada multiplicada por el objetivo, redondeada al entero más cercano. El porcentaje de activación usa la base de clientes. El color de la proyección compara los clientes proyectados con la meta. Los totales suman activaciones por categoría.</li>
+    <li><strong>Campos vacíos.</strong> Se muestran con un guion. Registra cero si confirmaste que el acumulado fue cero. Las proyecciones requieren días transcurridos y el cumplimiento total requiere datos completos.</li>
+  </ul>
+  <div class="dialog-actions"><button class="button primary" type="button" data-close="method-dialog">Entendido</button></div>
+</dialog>
+<script src="vendor/sheetjs-0.20.3.min.js"></script>
+<script src="tablero-carga.js?v=5"></script>
+<script>
+"use strict";
+const nutririndeTarget = ["NUTRIRINDE 200 GR", 10];
+const targets = [
+  ["Caldos", 75], ["Sopas", 75], ["Sazonadores", 50], ["La Campesina", 40],
+  ["Cerelac", 40], ["Nestum", 30], ["Colados", 20], ["Nestea", 30],
+  ["Galletas", 70, "confites"], ["Chocolates", 80, "confites"], ["Leche condensada", 25],
+  nutririndeTarget
+];
+const bases = { nestle: "Total Nestlé", ab: "A&B", confites: "Confites" };
+const marginFields = { negotiations: "margin", volume: "volumeMargin" };
+const views = {
+  negotiations: { title: "Negociaciones especiales", subtitle: "Cuotas y ventas de las negociaciones comerciales.", unit: "kg vendidos" },
+  volume: { title: "KPI en kilos", subtitle: "Seguimiento del volumen facturado frente a la cuota ajustada.", unit: "kg vendidos" },
+  activation: { title: "KPI de activaciones", subtitle: "Cobertura por categoría y proyección de clientes al cierre.", unit: "activaciones" }
+};
+const numberFormat = new Intl.NumberFormat("es-VE", { maximumFractionDigits: 2, useGrouping: true });
+const monthFormat = new Intl.DateTimeFormat("es-VE", { month: "long", year: "numeric" });
+const dateFormat = new Intl.DateTimeFormat("es-VE", { day: "2-digit", month: "2-digit", year: "numeric" });
+const STORAGE_PREFIX = "venejugos.tablero-mensual.v1.";
+const SAMPLE_MONTH = "2026-12";
+const CONFIGURED_MONTH = "2026-12";
+const decemberQuotas = {
+  negotiations: [
+    ["Caldos", 2949], ["Sopas", 2220], ["La Campesina", 898], ["Cerelac", 1014],
+    ["Nestum", 368], ["Leche condensada", 656], ["Nutririnde", 126]
+  ],
+  volume: [["Caldos", 2927], ["Sopas", 1667], ["Cerelac", 904], ["Nestum", 317]]
+};
+const decemberClients = { nestle: 1421, ab: 955, confites: 1152 };
+const $ = id => document.getElementById(id);
+const fmt = value => value == null ? "—" : numberFormat.format(value);
+const percent = value => value == null ? "—" : numberFormat.format(Math.round(value * 100)) + " %";
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[char]);
+const localDate = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+  .map(part => String(part).padStart(2, "0")).join("-");
+const parseDate = iso => new Date(iso + "T12:00:00");
+const today = () => localDate(new Date());
+const validMonth = month => /^(19\d{2}|20\d{2}|21\d{2})-(0[1-9]|1[0-2])$/.test(month);
+const isActive = row => row.name.trim() || row.quota != null || row.sales != null;
+const defaultActivity = () => targets.map(([name, target, base = "ab"]) => ({ name, target, base, actual: null }));
+const nameKey = name => name.trim().normalize("NFC").toLocaleLowerCase("es");
+const quotaBatch = entries => JSON.stringify(entries.map(([name, quota]) => [nameKey(name), quota]));
+const kiloRow = (name = "", quota = null, sales = null) => ({ name, quota, sales });
+function newReport() {
+  return {
+    cutoff: "", manual: null, margin: 2, volumeMargin: 2,
+    clients: { nestle: null, ab: null, confites: null },
+    negotiations: [kiloRow()],
+    volume: ["Caldos", "Sopas", "Cerelac", "Nestum"].map(name => kiloRow(name)),
+    activation: defaultActivity(),
+    nutririnde200Configured: true
+  };
+}
+function exampleReport() {
+  const report = newReport();
+  report.cutoff = "2026-12-14";
+  report.manual = { total: 20, elapsed: 9 };
+  report.clients = { nestle: 620, ab: 490, confites: 370 };
+  report.negotiations = [
+    kiloRow("Caldos", 1900, 570), kiloRow("Sopas", 1350, 372),
+    kiloRow("Sazonadores", 1080, 330), kiloRow("La Campesina", 960, 302),
+    kiloRow("Cerelac", 1180, 181), kiloRow("Galletas", 1071, 142),
+    kiloRow("Chocolates", 690, 450)
+  ];
+  report.volume = [
+    kiloRow("Caldos", 5400, 2300), kiloRow("Sopas", 4300, 1840),
+    kiloRow("Cerelac", 3500, 1510), kiloRow("Nestum", 1800, 850)
+  ];
+  report.activation = report.activation.map((row, i) => ({
+    ...row, actual: [170, 144, 135, 80, 78, 64, 51, 56, 128, 150, 43, 27][i] ?? null
+  }));
+  return report;
+}
+let storageError = false;
+function readStorage(key) {
+  try {
+    return localStorage.getItem(STORAGE_PREFIX + key);
+  } catch {
+    storageError = true;
+    return null;
+  }
+}
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(STORAGE_PREFIX + key, value);
+  } catch {
+    storageError = true;
+  }
+}
+function configureNutririnde(data) {
+  const [name, target] = nutririndeTarget;
+  const getKey = typeof MonthlySalesImport === "undefined" ? null : MonthlySalesImport.activationKey;
+  const existing = data.activation.find(row => getKey
+    ? getKey(row.name) === getKey(name)
+    : row.name.trim().toUpperCase() === name);
+  if (existing) Object.assign(existing, { name, target, base: "ab" });
+  else data.activation.push({ name, target, base: "ab", actual: null });
+  data.nutririnde200Configured = true;
+}
+
+function configureDecember(data) {
+  if (data.december2026Configured) return false;
+  for (const [view, historyField, obsolete] of [
+    ["negotiations", "negotiationImports", []],
+    ["volume", "volumeImports", ["a&b", "confites"]]
+  ]) {
+    const entries = decemberQuotas[view];
+    const batch = quotaBatch(entries);
+    const imports = data[historyField] ?? [];
+    if (imports.includes(batch)) continue;
+    data[view] = data[view].filter(row => isActive(row)
+      && (!obsolete.includes(nameKey(row.name)) || row.quota != null || row.sales != null));
+    for (const [name, quota] of entries) {
+      const row = data[view].find(item => nameKey(item.name) === nameKey(name));
+      if (row) row.quota ??= quota;
+      else data[view].push(kiloRow(name, quota));
+    }
+    data[marginFields[view]] ??= 2;
+    data[historyField] = [...imports, batch];
+  }
+  const clientBatch = JSON.stringify(decemberClients);
+  const imports = data.activationImports ?? [];
+  if (!imports.includes(clientBatch)) {
+    for (const [base, count] of Object.entries(decemberClients)) data.clients[base] ??= count;
+    data.activationImports = [...imports, clientBatch];
+  }
+  data.december2026Configured = true;
+  return true;
+}
+
+const reports = new Map();
+function readReport(month) {
+  if (!reports.has(month)) {
+    const saved = readStorage(month);
+    try {
+      const data = saved ? JSON.parse(saved) ?? newReport() : newReport();
+      const needsActivation = !data.nutririnde200Configured;
+      if (needsActivation) configureNutririnde(data);
+      const hasNewDefaults = month === CONFIGURED_MONTH && configureDecember(data);
+      if (needsActivation || hasNewDefaults) writeStorage(month, JSON.stringify(data));
+      reports.set(month, data);
+    } catch {
+      reports.set(month, newReport());
+      storageError = true;
+    }
+  }
+  return reports.get(month);
+}
+let demo = readStorage("mode") === "demo";
+const savedMonth = readStorage("selected");
+let realMonth = validMonth(savedMonth) ? savedMonth : CONFIGURED_MONTH;
+let selected = demo ? SAMPLE_MONTH : realMonth;
+let report = demo ? exampleReport() : readReport(selected);
+let tab = "negotiations";
+let editing = false;
+let importNotice = "";
+
+function persist() {
+  if (!demo) writeStorage(selected, JSON.stringify(report));
+  updateSaveState();
+}
+function updateSaveState() {
+  const status = $("save-state");
+  status.classList.toggle("error", storageError);
+  status.textContent = storageError ? "No se pudo acceder al almacenamiento local. Las ediciones pueden perderse al cerrar."
+    : demo ? "Los datos del ejemplo son ilustrativos." : importNotice || "Cambios guardados en este navegador.";
+}
+function activateMonth(month) {
+  demo = false;
+  importNotice = "";
+  realMonth = selected = month;
+  report = readReport(selected);
+  writeStorage("mode", "real");
+  writeStorage("selected", selected);
+}
+function defaultCutoff(month) {
+  const current = today();
+  if (month >= current.slice(0, 7)) return month === current.slice(0, 7) ? current : "";
+  const first = parseDate(month + "-01");
+  return localDate(new Date(first.getFullYear(), first.getMonth() + 1, 0, 12));
+}
+function calendar(month, data) {
+  const cut = data.cutoff || defaultCutoff(month);
+  if (data.manual) return { ...data.manual, cut, remaining: data.manual.total - data.manual.elapsed };
+  const date = parseDate(month + "-01");
+  let total = 0;
+  let elapsed = 0;
+  while (localDate(date).slice(0, 7) === month) {
+    if (date.getDay() !== 0 && date.getDay() !== 6) {
+      total++;
+      if (localDate(date) <= cut) elapsed++;
+    }
+    date.setDate(date.getDate() + 1);
+  }
+  return { cut, total, elapsed, remaining: total - elapsed };
+}
+const sum = values => values.filter(value => value != null)
+  .reduce((total, value) => (total ?? 0) + value, null);
+const sumComplete = values => values.every(value => value != null) ? sum(values) : null;
+const ratio = (value, total) => value != null && total > 0 ? value / total : null;
+const gap = (goal, value) => goal != null && value != null ? Math.max(0, goal - value) : null;
+const projection = (value, timing) => value != null && timing.elapsed > 0
+  ? value * timing.total / timing.elapsed : null;
+function kiloMetrics(quota, goal, sales, timing) {
+  const projected = projection(sales, timing);
+  const missing = gap(goal, sales);
+  return {
+    quota, goal, sales, achieved: ratio(sales, goal), missing, projected,
+    projectedRatio: ratio(projected, goal), projectedGap: gap(goal, projected),
+    daily: timing.remaining > 0 && missing != null ? missing / timing.remaining : null
+  };
+}
+function kiloStats(view, timing) {
+  const multiplier = 1 + (report[marginFields[view]] ?? 0) / 100;
+  const rows = report[view].map(row => kiloMetrics(
+    row.quota, row.quota == null ? null : row.quota * multiplier,
+    row.sales, timing
+  ));
+  const used = rows.filter((_, i) => isActive(report[view][i]));
+  const total = kiloMetrics(
+    sum(used.map(row => row.quota)),
+    sumComplete(used.map(row => row.goal)),
+    sumComplete(used.map(row => row.sales)),
+    timing
+  );
+  total.sales = sum(used.map(row => row.sales));
+  return { rows, total, count: used.length };
+}
+function activityStats(timing) {
+  const rows = report.activation.map(row => {
+    const base = report.clients[row.base];
+    const goal = base != null && row.target != null ? Math.round(base * row.target / 100) : null;
+    const projectedCount = projection(row.actual, timing);
+    const projected = projectedCount == null ? null : Math.round(projectedCount);
+    const missing = gap(goal, row.actual);
+    return {
+      base, goal, actual: row.actual, achieved: ratio(row.actual, base), missing,
+      projected, projectedRatio: ratio(projected, base), projectedGoal: ratio(projected, goal),
+      daily: timing.remaining > 0 && missing != null ? Math.ceil(missing / timing.remaining) : null
+    };
+  });
+  const totalGoal = sumComplete(rows.map(row => row.goal));
+  const measured = sumComplete(rows.map(row => row.actual));
+  const estimate = sumComplete(rows.map(row => row.projected));
+  return {
+    rows,
+    total: {
+      goal: totalGoal, actual: sum(rows.map(row => row.actual)),
+      projected: estimate, projectedGoal: ratio(estimate, totalGoal),
+      missing: gap(totalGoal, measured),
+      daily: sumComplete(rows.map(row => row.daily))
+    }
+  };
+}
+function chip(value, benchmark = value) {
+  const tone = benchmark == null ? "" : benchmark >= 1 ? "good" : benchmark >= .7 ? "warn" : "low";
+  return '<span class="chip ' + tone + '">' + percent(value) + "</span>";
+}
+function numberInput(value, key, label, options = {}) {
+  const { step = "any", max = "", min = 0 } = options;
+  return '<input class="cell-input" type="number" aria-label="' + escapeHTML(label) + '" data-field="' + key
+    + '" value="' + escapeHTML(value) + '" placeholder="—"' + (min == null ? "" : ' min="' + min + '"') + ' step="' + step
+    + '"' + (max === "" ? "" : ' max="' + max + '"') + ">";
+}
+function nameCell(row, index) {
+  const fallback = "Fila " + (index + 1);
+  return '<td class="category">' + (editing
+    ? '<input class="cell-input" type="text" data-field="name" aria-label="Categoría de la ' + fallback.toLowerCase()
+      + '" placeholder="Nombre de categoría" maxlength="80" value="' + escapeHTML(row.name) + '">'
+    : '<div><span class="bullet" aria-hidden="true"></span>' + escapeHTML(row.name || fallback) + '</div>') + '</td>';
+}
+function removeCell(index) {
+  return editing ? '<td><button class="remove" type="button" data-remove="' + index
+    + '" aria-label="Quitar categoría de la fila ' + (index + 1) + '">×</button></td>' : "";
+}
+function fieldCell(row, field, label, index, options = {}) {
+  const value = row[field];
+  return '<td' + (options.current ? ' class="current"' : '') + '>' + (editing
+    ? numberInput(value, field, label + ", fila " + (index + 1), options)
+    : options.percent ? percent(value == null ? null : value / 100) : fmt(value)) + '</td>';
+}
+function calculatedCell(key) {
+  return '<td data-result="' + key + '"></td>';
+}
+function kiloTable() {
+  const heads = ["Categoría", "Cuota kg", "Cuota ajustada kg",
+    "Venta kg", "% logrado", "Kg faltantes", "Kg proy.", "% proy.", "Kg proy. faltantes", "Meta diaria kg"];
+  const rows = report[tab].map((row, index) => '<tr data-row="' + index + '">'
+    + nameCell(row, index) + fieldCell(row, "quota", "Cuota en kilos", index)
+    + calculatedCell("goal") + fieldCell(row, "sales", "Venta en kilos", index, { current: true, min: null })
+    + ["achieved", "missing", "projected", "projectedRatio", "projectedGap", "daily"].map(calculatedCell).join("")
+    + removeCell(index) + "</tr>").join("");
+  const totalCols = ["quota", "goal", "sales", "achieved", "missing",
+    "projected", "projectedRatio", "projectedGap", "daily"];
+  const empty = tab === "negotiations" ? "Agrega las categorías de tus negociaciones para cargar sus cuotas y ventas."
+    : "Agrega una categoría para cargar su cuota y venta.";
+  return tableHTML(heads, rows, totalCols, "Total", empty);
+}
+function activityTable() {
+  const heads = ["Categoría", "Base", "Clientes base", "Objetivo", "Meta clientes", "Activados",
+    "% activado", "Faltantes", "Clientes proy.", "% proy.", "Meta diaria"];
+  const rows = report.activation.map((row, index) => {
+    const base = editing ? '<select class="cell-input" data-field="base" aria-label="Base de clientes, fila ' + (index + 1) + '">'
+      + Object.entries(bases).map(([key, label]) => '<option value="' + key + '"'
+        + (key === row.base ? " selected" : "") + ">" + escapeHTML(label) + "</option>").join("") + "</select>"
+      : escapeHTML(bases[row.base]);
+    return '<tr data-row="' + index + '">' + nameCell(row, index) + '<td class="scope-left">' + base + '</td>'
+      + calculatedCell("base") + fieldCell(row, "target", "Objetivo (%)", index, { step: "any", max: 100, percent: true })
+      + calculatedCell("goal") + fieldCell(row, "actual", "Clientes activados", index, { step: 1, current: true })
+      + ["achieved", "missing", "projected", "projectedRatio", "daily"].map(calculatedCell).join("")
+      + removeCell(index) + "</tr>";
+  }).join("");
+  const totalCols = ["blank", "blank", "blank", "goal", "actual", "blank", "missing", "projected", "blank", "daily"];
+  return tableHTML(heads, rows, totalCols, "Suma por categoría", "Agrega una categoría para registrar sus activaciones.");
+}
+function tableHTML(heads, rows, totalCols, totalLabel, empty) {
+  const header = heads.map((label, index) =>
+    '<th scope="col"' + (tab === "activation" && index === 1 ? ' class="scope-left"' : "") + '>' + label + "</th>").join("");
+  const actions = editing ? '<th scope="col"><span class="visually-hidden">Acciones</span></th>' : "";
+  const body = rows || '<tr><td class="empty" colspan="' + (heads.length + (editing ? 1 : 0)) + '">' + empty + "</td></tr>";
+  return "<thead><tr>" + header + actions + "</tr></thead><tbody>" + body + "</tbody><tfoot><tr>"
+    + '<th scope="row">' + totalLabel + "</th>"
+    + totalCols.map(key => key === "blank" ? "<td></td>" : calculatedCell(key)).join("")
+    + (editing ? "<td></td>" : "") + "</tr></tfoot>";
+}
+function applyResults(container, values) {
+  container.querySelectorAll("[data-result]").forEach(cell => {
+    const key = cell.dataset.result;
+    if (key === "projectedRatio") {
+      cell.innerHTML = chip(values[key], tab === "activation" ? values.projectedGoal : values[key]);
+      if (tab === "activation") {
+        cell.title = values.projectedGoal == null ? "Cumplimiento proyectado no disponible"
+          : percent(values.projectedGoal) + " de la meta de clientes";
+        cell.firstElementChild.setAttribute("aria-label", percent(values[key]) + " de la base. " + cell.title);
+      }
+    } else {
+      cell.textContent = key === "achieved" ? percent(values[key]) : fmt(values[key]);
+    }
+  });
+}
+let chartView = "";
+let chartCategory = null;
+
+function drawAnalysis(metrics) {
+  if (chartView !== tab) {
+    chartView = tab;
+    chartCategory = null;
+  }
+  const activity = tab === "activation";
+  const unit = activity ? "clientes" : "kg";
+  const showPercent = $("chart-mode").value === "percent";
+  const labelValue = value => value == null ? "—" : fmt(value) + " " + unit;
+  const dataset = metrics.rows.map((row, i) => {
+    const current = activity ? row.actual : row.sales;
+    return {
+      i, title: report[tab][i].name.trim() || "Fila " + (i + 1), row, current,
+      actual: showPercent ? ratio(current, row.goal) : current,
+      forecast: showPercent ? ratio(row.projected, row.goal) : row.projected
+    };
+  });
+  const plotted = dataset.filter(item => Number.isFinite(item.actual) || Number.isFinite(item.forecast));
+  const maximum = plotted.reduce((limit, row) => Math.max(limit, row.actual ?? 0, row.forecast ?? 0), 1);
+  const step = showPercent ? 1 : Math.pow(10, Math.floor(Math.log10(maximum))) / 2;
+  const axis = Math.ceil(maximum / step) * step;
+  const axisFormatter = showPercent ? percent : fmt;
+  const bar = (value, css) => Number.isFinite(value)
+    ? '<i class="' + css + '" style="--length:' + Math.max(0, value / axis * 100) + '%"></i>' : "";
+  $("chart-bars").innerHTML = plotted.length ? plotted.map(item => {
+    const label = item.title + ". Acumulado " + axisFormatter(item.actual) + ". Proyección " + axisFormatter(item.forecast) + ".";
+    return '<button class="chart-row" type="button" data-chart-row="' + item.i + '" aria-pressed="'
+      + String(item.i === chartCategory) + '" aria-label="' + escapeHTML(label) + '" title="' + escapeHTML(label) + '">'
+      + '<span class="chart-category">' + escapeHTML(item.title) + '</span><span class="chart-track" aria-hidden="true">'
+      + bar(item.actual, "actual") + bar(item.forecast, "forecast") + "</span></button>";
+  }).join("") : '<p class="chart-empty">El gráfico se actualizará al registrar datos de este período.</p>';
+  $("chart-axis").innerHTML = plotted.length
+    ? [0, .25, .5, .75, 1].map(fraction => "<span>" + axisFormatter(fraction * axis) + "</span>").join("") : "";
+
+  const selectedAnalysis = plotted.find(item => item.i === chartCategory);
+  const detail = selectedAnalysis?.row ?? metrics.total;
+  $("summary-name").textContent = selectedAnalysis?.title ?? "Resumen del indicador";
+  $("chart-reset").hidden = !selectedAnalysis;
+  $("summary-actual").textContent = labelValue(activity ? detail.actual : detail.sales);
+  $("summary-goal").textContent = labelValue(detail.goal);
+  $("summary-forecast").textContent = labelValue(detail.projected);
+  $("summary-rate").textContent = percent(ratio(detail.projected, detail.goal));
+}
+
+$("chart-mode").addEventListener("change", refreshMetrics);
+$("chart-bars").addEventListener("click", event => {
+  const button = event.target.closest("[data-chart-row]");
+  if (!button) return;
+  const index = Number(button.dataset.chartRow);
+  chartCategory = chartCategory === index ? null : index;
+  refreshMetrics();
+  $("chart-bars").querySelector('[data-chart-row="' + index + '"]')?.focus({ preventScroll: true });
+});
+$("chart-reset").addEventListener("click", () => {
+  chartCategory = null;
+  refreshMetrics();
+  $("chart-mode").focus();
+});
+
+function refreshMetrics() {
+  const timing = calendar(selected, report);
+  $("cut-label").textContent = timing.cut ? "Corte " + dateFormat.format(parseDate(timing.cut)) : "Sin fecha de corte";
+  $("workdays").textContent = timing.total;
+  $("remaining").textContent = timing.remaining;
+  $("elapsed").textContent = percent(ratio(timing.elapsed, timing.total));
+  $("segments").innerHTML = Array.from({ length: timing.total }, (_, index) =>
+    '<span' + (index < timing.elapsed ? ' class="elapsed"' : "") + "></span>").join("");
+
+  const metrics = {
+    negotiations: kiloStats("negotiations", timing),
+    volume: kiloStats("volume", timing),
+    activation: activityStats(timing)
+  };
+  document.querySelectorAll("[data-tab]:not([data-tab=import])").forEach(button => {
+    const view = button.dataset.tab;
+    const activation = view === "activation";
+    const total = metrics[view].total;
+    const forecast = activation ? total.projectedGoal : total.projectedRatio;
+    button.querySelector("strong").textContent = fmt(activation ? total.actual : total.sales);
+    button.querySelector(".metric-main span").textContent = views[view].unit;
+    button.querySelector("output").textContent = forecast == null ? "Sin proyección" : percent(forecast) + " proy.";
+    button.querySelector("output").title = "Cumplimiento proyectado frente a la meta";
+    button.querySelector(".metric-rail span").style.width = Math.min(100, (forecast ?? 0) * 100) + "%";
+  });
+  if (tab === "import") return;
+  const active = metrics[tab];
+  $("table").querySelectorAll("[data-row]").forEach((row, i) => applyResults(row, active.rows[i]));
+  applyResults($("table").tFoot, active.total);
+  drawAnalysis(active);
+}
+function render() {
+  $("mode-button").textContent = demo ? "Mis datos" : "Ver ejemplo";
+  $("edit-button").textContent = demo ? "＋ Cargar mis datos" : editing ? "Listo" : "Editar datos";
+  $("mode-badge").classList.toggle("demo", demo);
+  $("mode-badge").innerHTML = '<span class="dot"></span>' + (demo ? "Datos de ejemplo" : editing ? "Editando período" : "Período mensual");
+  const monthLabel = monthFormat.format(parseDate(selected + "-01"));
+  $("calendar-button").textContent = monthLabel[0].toUpperCase() + monthLabel.slice(1);
+  $("calendar-button").setAttribute("aria-label", "Configurar período, " + $("calendar-button").textContent);
+  $("previous").disabled = selected === "1900-01";
+  $("next").disabled = selected === "2199-12";
+  document.querySelectorAll("[data-tab]").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.tab === tab)));
+  const loading = tab === "import";
+  $("import-panel").hidden = !loading;
+  $("sheet").hidden = loading;
+  $("edit-button").hidden = loading;
+  if (loading) {
+    const month = demo ? realMonth : selected;
+    if (importMonth.value !== month) {
+      importMonth.value = month;
+      resetImportSource();
+    }
+    refreshMetrics();
+    updateSaveState();
+    return;
+  }
+  $("sheet-title").textContent = views[tab].title;
+  $("sheet-subtitle").textContent = views[tab].subtitle;
+  const marginField = marginFields[tab];
+  const margin = report[marginField] ?? 0;
+  $("sheet-tools").innerHTML = (marginField
+    ? editing ? '<label class="adjustment">Ajuste' + numberInput(margin, marginField, "Ajuste de cuota (%)") + "%</label>"
+      : '<span class="adjustment">Ajuste de cuota +' + percent(margin / 100) + '</span>' : "")
+    + (editing ? '<button class="button" id="add-row" type="button">＋ Agregar categoría</button>' : "");
+  $("clients").hidden = tab !== "activation";
+  $("clients").innerHTML = tab === "activation" ? Object.entries(bases).map(([key, label]) => {
+    const fieldLabel = key === "nestle" ? "Total clientes Nestlé" : "Clientes " + label;
+    return '<label class="client-box"><span>' + escapeHTML(fieldLabel) + '</span>'
+      + (editing ? numberInput(report.clients[key], "client-" + key, fieldLabel, { step: 1 })
+        : '<strong>' + fmt(report.clients[key]) + '</strong>') + '</label>';
+  }).join("") : "";
+  $("table").className = (tab === "activation" ? "activation " : "") + (editing ? "editable" : "");
+  $("table").innerHTML = tab === "activation" ? activityTable() : kiloTable();
+  $("sheet-note").textContent = tab === "activation"
+    ? "El % proyectado usa la base de clientes. Su color indica cumplimiento frente a la meta."
+    : "El % proyectado compara el cierre estimado con la cuota ajustada del mes.";
+  refreshMetrics();
+  updateSaveState();
+}
+function shiftMonth(direction) {
+  const date = parseDate(selected + "-01");
+  date.setMonth(date.getMonth() + direction);
+  activateMonth(localDate(date).slice(0, 7));
+  render();
+}
+function formIsValid() {
+  if (!editing) return true;
+  const invalid = $("sheet").querySelector("input:invalid");
+  return !invalid || invalid.reportValidity();
+}
+
+$("overview").addEventListener("click", event => {
+  const button = event.target.closest("[data-tab]");
+  if (!button || !formIsValid()) return;
+  tab = button.dataset.tab;
+  if (tab === "import") editing = false;
+  render();
+});
+$("mode-button").addEventListener("click", () => {
+  if (!formIsValid()) return;
+  editing = false;
+  if (demo) {
+    activateMonth(realMonth);
+  } else {
+    demo = true;
+    selected = SAMPLE_MONTH;
+    report = exampleReport();
+    writeStorage("mode", "demo");
+  }
+  render();
+});
+$("edit-button").addEventListener("click", () => {
+  if (!formIsValid()) return;
+  if (demo) activateMonth(realMonth);
+  editing = !editing;
+  render();
+});
+$("previous").addEventListener("click", () => { if (formIsValid()) shiftMonth(-1); });
+$("next").addEventListener("click", () => { if (formIsValid()) shiftMonth(1); });
+
+$("sheet").addEventListener("input", event => {
+  const input = event.target;
+  const { field } = input.dataset;
+  if (!editing || !field || !input.validity.valid) return;
+  const row = input.closest("[data-row]");
+  const value = input.type === "number" ? input.value === "" ? null : input.valueAsNumber : input.value;
+  if (row) {
+    report[tab][Number(row.dataset.row)][field] = value;
+  } else if (field.startsWith("client-")) {
+    report.clients[field.slice(7)] = value;
+  } else if (field === marginFields[tab]) {
+    report[field] = value ?? 0;
+  }
+  persist();
+  refreshMetrics();
+});
+$("sheet").addEventListener("click", event => {
+  if (!editing) return;
+  const remove = event.target.closest("[data-remove]");
+  const add = event.target.closest("#add-row");
+  if (remove) {
+    const index = Number(remove.dataset.remove);
+    const row = report[tab][index];
+    if (!window.confirm("¿Quitar " + (row.name.trim() || "esta categoría") + " de este mes?")) return;
+    report[tab].splice(index, 1);
+    persist();
+    render();
+    const nextRemove = $("table").querySelector('[data-remove="' + index + '"]');
+    (nextRemove || $("add-row")).focus();
+  } else if (add && formIsValid()) {
+    const index = report[tab].length;
+    report[tab].push(tab === "activation" ? { name: "", target: null, base: "ab", actual: null } : kiloRow());
+    persist();
+    render();
+    $("table").querySelector('[data-row="' + index + '"] input').focus();
+  }
+});
+
+const calendarDialog = $("calendar-dialog");
+const periodInput = $("period-input");
+const cutInput = $("cut-input");
+const totalInput = $("total-input");
+const elapsedInput = $("elapsed-input");
+function populateCalendarForm(month, data) {
+  const timing = calendar(month, data);
+  cutInput.min = month + "-01";
+  const first = parseDate(cutInput.min);
+  cutInput.max = localDate(new Date(first.getFullYear(), first.getMonth() + 1, 0, 12));
+  cutInput.value = data.cutoff;
+  totalInput.value = data.manual?.total ?? "";
+  elapsedInput.value = data.manual?.elapsed ?? "";
+  totalInput.placeholder = timing.total;
+  elapsedInput.placeholder = timing.elapsed;
+  elapsedInput.setCustomValidity("");
+}
+$("calendar-button").addEventListener("click", () => {
+  if (!formIsValid()) return;
+  const month = demo ? realMonth : selected;
+  periodInput.value = month;
+  populateCalendarForm(month, readReport(month));
+  calendarDialog.showModal();
+});
+periodInput.addEventListener("change", () => {
+  if (validMonth(periodInput.value)) {
+    populateCalendarForm(periodInput.value, readReport(periodInput.value));
+  }
+});
+[totalInput, elapsedInput].forEach(input => input.addEventListener("input", () => elapsedInput.setCustomValidity("")));
+$("calendar-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const total = totalInput.valueAsNumber;
+  const elapsed = elapsedInput.valueAsNumber;
+  if (Number.isNaN(total) !== Number.isNaN(elapsed) || elapsed > total) {
+    elapsedInput.setCustomValidity("Ingresa ambos valores. Los días transcurridos deben ser menores o iguales a los días hábiles.");
+    elapsedInput.reportValidity();
+    return;
+  }
+  const month = periodInput.value;
+  const cutoff = cutInput.value;
+  const manual = Number.isNaN(total) ? null : { total, elapsed };
+  activateMonth(month);
+  report.cutoff = cutoff;
+  report.manual = manual;
+  persist();
+  calendarDialog.close();
+  render();
+});
+$("method-button").addEventListener("click", () => $("method-dialog").showModal());
+document.querySelectorAll("[data-close]").forEach(button =>
+  button.addEventListener("click", () => $(button.dataset.close).close()));
+
+const importForm = $("import-form");
+const importMonth = $("import-month");
+const importFile = $("import-file");
+const importText = $("import-text");
+let fileRead = 0;
+
+function importMessage(message = "", error = false) {
+  $("import-message").textContent = message;
+  $("import-message").hidden = !message;
+  $("import-message").classList.toggle("error", error);
+}
+function clearImportResult() {
+  $("import-preview").hidden = true;
+  importMessage();
+}
+function resetImportSource() {
+  fileRead++;
+  importFile.value = "";
+  importText.value = "";
+  $("import-file-name").textContent = "Ningún archivo seleccionado";
+  $("process-text").disabled = true;
+  clearImportResult();
+}
+importMonth.addEventListener("change", resetImportSource);
+
+function showImportError(error) {
+  importMessage(error instanceof ReferenceError ? "No se pudo cargar el lector de Excel. Recarga el tablero." : error.message, true);
+}
+importFile.addEventListener("change", async () => {
+  const read = ++fileRead;
+  const file = importFile.files[0];
+  const month = importMonth.value;
+  $("import-file-name").textContent = file?.name ?? "Ningún archivo seleccionado";
+  clearImportResult();
+  if (!file || !importMonth.reportValidity()) return;
+  importText.value = "";
+  $("process-text").disabled = true;
+  importMessage("Leyendo y actualizando datos…");
+  try {
+    if (!/\.xlsx$/i.test(file.name)) throw new Error("Selecciona un archivo .xlsx.");
+    const bytes = await file.arrayBuffer();
+    if (read !== fileRead) return;
+    const source = XLSX.read(bytes, { type: "array", cellDates: true, cellFormula: false, cellHTML: false });
+    applyImportedWorkbook(source, month);
+  } catch (error) {
+    if (read === fileRead) showImportError(error);
+  }
+});
+function updatePastedSource() {
+  fileRead++;
+  importFile.value = "";
+  $("import-file-name").textContent = "Ningún archivo seleccionado";
+  $("process-text").disabled = !importText.value.trim();
+  clearImportResult();
+}
+importText.addEventListener("input", updatePastedSource);
+importText.addEventListener("paste", event => {
+  const contents = event.clipboardData?.getData("text/plain");
+  if (!contents?.trim()) return;
+  event.preventDefault();
+  importText.value = contents;
+  updatePastedSource();
+  importForm.requestSubmit();
+});
+importForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const contents = importText.value.trim();
+  if (!contents || !validMonth(importMonth.value)) return;
+  clearImportResult();
+  try {
+    const source = XLSX.read(contents, { type: "string", raw: true });
+    applyImportedWorkbook(source, importMonth.value);
+  } catch (error) {
+    showImportError(error);
+  }
+});
+
+function matchImportRows(data, current) {
+  const preview = new Map();
+  const involved = new Set();
+  const changes = [];
+  for (const [view, field] of [["negotiations", "sales"], ["volume", "sales"], ["activation", "actual"]]) {
+    const matched = new Set();
+    for (const row of current[view]) {
+      const code = view === "activation" ? MonthlySalesImport.activationKey(row.name) : MonthlySalesImport.key(row.name);
+      const item = data.values.get(code);
+      if (!item) continue;
+      const value = view === "activation" ? item.activated
+        : item[view] ?? item.kilos;
+      if (value == null) continue;
+      if (matched.has(code)) throw new Error("Hay más de una fila llamada " + row.name + " en " + views[view].title + ".");
+      matched.add(code);
+      involved.add(code);
+      if (!preview.has(code)) preview.set(code, { category: row.name });
+      preview.get(code)[view] = value;
+      changes.push({ view, field, row, value });
+    }
+  }
+  return { changes, preview, unmatched: data.values.size - involved.size };
+}
+function applyImportedWorkbook(source, month) {
+  if (typeof MonthlySalesImport === "undefined" || typeof MonthlySalesImport.fromWorkbook !== "function"
+      || typeof MonthlySalesImport.activationKey !== "function") {
+    throw new Error("El lector de Excel necesita actualizarse. Recarga el tablero y vuelve a adjuntar el archivo.");
+  }
+  const data = MonthlySalesImport.fromWorkbook(source, month);
+  const current = readReport(month);
+  const { changes, preview, unmatched } = matchImportRows(data, current);
+  if (!changes.length) throw new Error("Ninguna categoría con valores coincide con los cuadros de ese mes.");
+  const cutoff = data.cutoff && !current.manual ? data.cutoff : "";
+
+  activateMonth(month);
+  for (const { row, field, value } of changes) row[field] = value;
+  if (cutoff) report.cutoff = cutoff;
+  editing = false;
+  importNotice = "Carga aplicada y guardada en este navegador.";
+  persist();
+  render();
+
+  $("import-table").innerHTML = '<thead><tr><th scope="col">Categoría</th><th scope="col">Negociaciones kg</th>'
+    + '<th scope="col">KPI kg</th><th scope="col">Clientes activados</th></tr></thead><tbody>'
+    + [...preview.values()].map(item => "<tr><td>" + escapeHTML(item.category) + "</td>"
+      + ["negotiations", "volume", "activation"].map(view => "<td>" + fmt(item[view]) + "</td>").join("") + "</tr>").join("")
+    + "</tbody>";
+  $("import-preview").hidden = false;
+  const updated = Object.keys(views).filter(view => changes.some(change => change.view === view));
+  let message = fmt(preview.size) + " categorías actualizadas en " + new Intl.ListFormat("es").format(updated.map(view => views[view].title)) + ".";
+  if (unmatched) message += " " + fmt(unmatched) + " categorías del archivo sin destino.";
+  const productKey = MonthlySalesImport.activationKey(nutririndeTarget[0]);
+  if (current.activation.some(row => MonthlySalesImport.activationKey(row.name) === productKey) && data.values.get(productKey)?.activated == null) {
+    message += " Para cargar NUTRIRINDE 200 GR, usa la descripción del producto o una fila con sus clientes activados.";
+  }
+  if (cutoff) message += " Corte " + dateFormat.format(parseDate(cutoff)) + ".";
+  if (data.cutoff && current.manual) message += " Se usaron los días hábiles del calendario manual.";
+  if (storageError) message += " Los cambios pueden perderse al cerrar el navegador.";
+  importMessage(message, storageError);
+}
+
+function parseQuotaEntries(params, key) {
+  const entries = params.getAll(key).map(entry => entry.split("|"));
+  if (entries.some(([name, quota, extra]) =>
+    extra !== undefined || !name.trim() || name.length > 80 || !quota?.trim()
+      || !Number.isFinite(Number(quota)) || Number(quota) < 0)) return null;
+  if (new Set(entries.map(([name]) => nameKey(name))).size !== entries.length) return null;
+  return entries.map(([name, quota]) => [name.trim(), Number(quota)]);
+}
+function applyQuotaBatch(view, entries, historyField) {
+  if (entries.length === 0) return;
+  const batch = quotaBatch(entries);
+  const imports = report[historyField] ?? [];
+  if (imports.includes(batch)) return;
+  const obsoleteVolumeRows = ["a&b", "confites"];
+  report[view] = report[view].filter(row => isActive(row)
+    && (view !== "volume" || !obsoleteVolumeRows.includes(nameKey(row.name))));
+  for (const [name, quota] of entries) {
+    const current = report[view].find(row => nameKey(row.name) === nameKey(name));
+    if (current) current.quota = quota;
+    else report[view].push(kiloRow(name, quota));
+  }
+  report[marginFields[view]] = 2;
+  report[historyField] = [...imports, batch];
+}
+function applyClientBases(clients) {
+  if (!clients) return;
+  const batch = JSON.stringify(clients);
+  const imports = report.activationImports ?? [];
+  if (imports.includes(batch)) return;
+  report.clients = clients;
+  const categoryBases = new Map(targets.map(([name, , base = "ab"]) => [nameKey(name), base]));
+  for (const row of report.activation) {
+    const base = categoryBases.get(nameKey(row.name));
+    if (base) row.base = base;
+  }
+  report.activationImports = [...imports, batch];
+}
+function loadMonthlyInputs() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const month = params.get("mes");
+  const negotiations = parseQuotaEntries(params, "cuota");
+  const volume = parseQuotaEntries(params, "cuotaKpi");
+  const clientKeys = Object.keys(bases);
+  const hasClients = clientKeys.some(key => params.has(key));
+  const clients = hasClients ? Object.fromEntries(clientKeys.map(key => {
+    const value = params.get(key);
+    return [key, value?.trim() ? Number(value) : NaN];
+  })) : null;
+  if (!validMonth(month) || !negotiations || !volume) return;
+  if (clients && Object.values(clients).some(value => !Number.isSafeInteger(value) || value < 0)) return;
+  if (!negotiations.length && !volume.length && !clients) return;
+
+  activateMonth(month);
+  tab = volume.length ? "volume" : clients ? "activation" : "negotiations";
+  editing = false;
+  applyQuotaBatch("negotiations", negotiations, "negotiationImports");
+  applyQuotaBatch("volume", volume, "volumeImports");
+  applyClientBases(clients);
+  persist();
+  if (!storageError) history.replaceState(null, "", location.pathname + location.search);
+  return true;
+}
+window.addEventListener("hashchange", () => {
+  if (loadMonthlyInputs()) render();
+});
+loadMonthlyInputs();
+const initialPanel = new URLSearchParams(location.search).get("pestana");
+if (initialPanel === "carga") tab = "import";
+if (initialPanel === "activaciones") tab = "activation";
+render();
+</script>
+</body>
+</html>
