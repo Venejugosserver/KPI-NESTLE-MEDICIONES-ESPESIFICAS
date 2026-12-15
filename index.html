@@ -425,14 +425,15 @@ dialog li + li { margin-top: 7px; }
 <dialog id="calendar-dialog" aria-labelledby="calendar-title">
   <form id="calendar-form">
     <h2 id="calendar-title">Período y fecha de corte</h2>
-    <p>Por defecto se cuentan los días de lunes a viernes hasta el corte inclusive. Puedes indicar ambos valores manualmente para descontar feriados o ajustar el calendario comercial.</p>
+    <p>El cálculo automático cuenta de lunes a viernes y descuenta los feriados configurados. Los días transcurridos incluyen la fecha de corte cuando es hábil.</p>
+    <p id="calendar-holidays" hidden></p>
     <div class="form-grid">
       <label>Mes<input type="month" id="period-input" required min="1900-01" max="2199-12"></label>
       <label>Corte de ventas<input type="date" id="cut-input"></label>
       <label>Días hábiles del mes<input type="number" step="1" min="0" max="31" id="total-input"></label>
       <label>Días hábiles transcurridos<input type="number" step="1" min="0" max="31" id="elapsed-input"></label>
     </div>
-    <p>Deja ambos campos de días vacíos para usar el calendario automático. Con el corte vacío se usa el día de hoy para el mes en curso y el último día para meses pasados.</p>
+    <p>Deja ambos campos de días vacíos para usar el calendario automático. Si llenas los dos, tienen prioridad los valores manuales. Con el corte vacío se usa el día de hoy para el mes en curso y el último día para meses pasados.</p>
     <div class="dialog-actions">
       <button class="button" type="button" data-close="calendar-dialog">Cancelar</button>
       <button class="button primary" type="submit">Aplicar</button>
@@ -484,6 +485,7 @@ const dateFormat = new Intl.DateTimeFormat("es-VE", { day: "2-digit", month: "2-
 const STORAGE_PREFIX = "venejugos.tablero-mensual.v1.";
 const SAMPLE_MONTH = "2026-12";
 const CONFIGURED_MONTH = "2026-12";
+const calendarHolidays = { "2026-12": [24, 25, 30, 31] };
 const decemberQuotas = {
   negotiations: [
     ["Caldos", 2949], ["Sopas", 2220], ["La Campesina", 898], ["Cerelac", 1014],
@@ -521,7 +523,6 @@ function newReport() {
 function exampleReport() {
   const report = newReport();
   report.cutoff = "2026-12-14";
-  report.manual = { total: 20, elapsed: 9 };
   report.clients = { nestle: 620, ab: 490, confites: 370 };
   report.negotiations = [
     kiloRow("Caldos", 1900, 570), kiloRow("Sopas", 1350, 372),
@@ -651,11 +652,12 @@ function defaultCutoff(month) {
 function calendar(month, data) {
   const cut = data.cutoff || defaultCutoff(month);
   if (data.manual) return { ...data.manual, cut, remaining: data.manual.total - data.manual.elapsed };
+  const holidays = calendarHolidays[month] ?? [];
   const date = parseDate(month + "-01");
   let total = 0;
   let elapsed = 0;
   while (localDate(date).slice(0, 7) === month) {
-    if (date.getDay() !== 0 && date.getDay() !== 6) {
+    if (date.getDay() !== 0 && date.getDay() !== 6 && !holidays.includes(date.getDate())) {
       total++;
       if (localDate(date) <= cut) elapsed++;
     }
@@ -1035,6 +1037,12 @@ const totalInput = $("total-input");
 const elapsedInput = $("elapsed-input");
 function populateCalendarForm(month, data) {
   const timing = calendar(month, data);
+  const holidays = calendarHolidays[month] ?? [];
+  const holidayNote = $("calendar-holidays");
+  holidayNote.hidden = !holidays.length;
+  holidayNote.textContent = holidays.length
+    ? "Feriados del período: " + new Intl.ListFormat("es").format(holidays.map(String)) + "."
+    : "";
   cutInput.min = month + "-01";
   const first = parseDate(cutInput.min);
   cutInput.max = localDate(new Date(first.getFullYear(), first.getMonth() + 1, 0, 12));
