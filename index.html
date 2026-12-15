@@ -183,7 +183,7 @@ dialog li + li { margin-top: 7px; }
 .file-choice { display: flex; align-items: center; gap: 8px; border: 1px solid #bdced8; border-radius: 6px; background: white; padding: 6px; cursor: pointer; }
 .file-choice:focus-within { outline: 3px solid #246ca1; outline-offset: 3px; }
 .file-choice strong { flex: none; border-radius: 4px; background: #e7f2fd; color: var(--primary); padding: 5px 8px; }
-#import-file-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 550; color: var(--muted); }
+.import-file-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 550; color: var(--muted); }
 .import-preview { max-height: 420px; border: 1px solid var(--line); border-radius: 7px; }
 .import-preview table { min-width: 425px; }
 .import-preview thead th { position: sticky; top: 0; }
@@ -237,7 +237,7 @@ dialog li + li { margin-top: 7px; }
   .import-preview th { font-size: 9px; }
 }
 </style>
-<link rel="stylesheet" href="assets/identidad.css">
+<link rel="stylesheet" href="assets/identidad.css?v=publicar-1">
 </head>
 <body>
 <header>
@@ -357,13 +357,19 @@ dialog li + li { margin-top: 7px; }
       <form id="import-form" class="import-fields">
         <label class="import-period">Mes a actualizar<input type="month" id="import-month" required min="1900-01" max="2199-12"></label>
         <div class="import-columns">
-          <div class="import-source">
+          <div class="import-source import-fields">
             <label>Archivo de Excel (.xlsx)
-              <span class="file-choice"><strong aria-hidden="true">Elegir archivo</strong><span id="import-file-name" aria-hidden="true">Ningún archivo seleccionado</span>
+              <span class="file-choice"><strong aria-hidden="true">Elegir archivo</strong><span id="import-file-name" class="import-file-name" aria-hidden="true">Ningún archivo seleccionado</span>
                 <input class="visually-hidden" type="file" id="import-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
               </span>
             </label>
             <p id="import-help">Acepta el Reporte General o un resumen con <strong>Categoría</strong>, <strong>Venta kg</strong> y <strong>Clientes activados</strong>. Para separar las ventas, usa <strong>Negociaciones kg</strong> y <strong>KPI kg</strong>.</p>
+            <label>Archivo de datos (.json)
+              <span class="file-choice"><strong aria-hidden="true">Elegir archivo</strong><span id="import-json-name" class="import-file-name" aria-hidden="true">Ningún archivo seleccionado</span>
+                <input class="visually-hidden" type="file" id="import-json" accept=".json,application/json" aria-describedby="json-help">
+              </span>
+            </label>
+            <p id="json-help" class="sheet-subtitle">Acepta el <strong>dataset.json</strong> del reporte o filas por categoría, incluidas las listas dentro de <code>data</code>, <code>datos</code> o <code>rows</code>. <a href="./dataset.json" download="dataset.json">Descargar plantilla JSON</a>.</p>
           </div>
           <div class="import-source import-fields">
             <label>Celdas copiadas de Excel
@@ -379,6 +385,28 @@ dialog li + li { margin-top: 7px; }
       <div id="import-preview" class="scroll import-preview" tabindex="0" role="region" aria-label="Resultado de la carga" hidden>
         <table id="import-table" aria-label="Datos actualizados"></table>
       </div>
+      <section class="github-panel" aria-labelledby="github-title">
+        <h3 id="github-title">Conexión con GitHub</h3>
+        <form id="github-form" class="import-fields" autocomplete="off">
+          <div class="github-fields">
+            <label>Repositorio
+              <input id="github-repository" type="text" placeholder="Venejugosserver/mi-repositorio" required maxlength="170" autocapitalize="off" spellcheck="false">
+            </label>
+            <label>Rama
+              <input id="github-branch" type="text" placeholder="Rama predeterminada" maxlength="180" autocapitalize="off" spellcheck="false">
+            </label>
+            <label>Token de acceso personal
+              <input id="github-token" type="password" placeholder="Token de GitHub" required maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="github-help">
+            </label>
+          </div>
+          <p id="github-help" class="sheet-subtitle">Usa un token con permiso de lectura de contenido para verificar la conexión o de lectura y escritura para publicar. La publicación reemplaza <strong>dataset.json</strong> con los acumulados del mes seleccionado.</p>
+          <div class="github-actions">
+            <button type="submit" class="button" id="github-check">Verificar conexión</button>
+            <button type="submit" class="button primary" id="github-publish">Publicar datos en GitHub</button>
+            <p id="github-status" role="status" hidden></p>
+          </div>
+        </form>
+      </section>
     </div>
   </section>
   <footer class="page-footer">
@@ -403,6 +431,16 @@ dialog li + li { margin-top: 7px; }
     </div>
   </form>
 </dialog>
+<dialog id="github-publish-dialog" aria-labelledby="github-publish-title">
+  <form method="dialog">
+    <h2 id="github-publish-title">Confirmar publicación</h2>
+    <p id="github-publish-destination"></p>
+    <div class="dialog-actions">
+      <button class="button" value="cancel" autofocus>Cancelar</button>
+      <button class="button primary" value="publish">Publicar JSON</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="method-dialog" aria-labelledby="method-title">
   <h2 id="method-title">Cálculos del tablero</h2>
   <ul>
@@ -415,7 +453,7 @@ dialog li + li { margin-top: 7px; }
   <div class="dialog-actions"><button class="button primary" type="button" data-close="method-dialog">Entendido</button></div>
 </dialog>
 <script src="vendor/sheetjs-0.20.3.min.js"></script>
-<script src="tablero-carga.js?v=5"></script>
+<script src="tablero-carga.js?v=7"></script>
 <script>
 "use strict";
 const nutririndeTarget = ["NUTRIRINDE 200 GR", 10];
@@ -575,8 +613,10 @@ let report = demo ? exampleReport() : readReport(selected);
 let tab = "negotiations";
 let editing = false;
 let importNotice = "";
+let localEdits = 0;
 
 function persist() {
+  localEdits++;
   if (!demo) writeStorage(selected, JSON.stringify(report));
   updateSaveState();
 }
@@ -1036,6 +1076,8 @@ document.querySelectorAll("[data-close]").forEach(button =>
 const importForm = $("import-form");
 const importMonth = $("import-month");
 const importFile = $("import-file");
+const importJson = $("import-json");
+const importFiles = [[importFile, $("import-file-name")], [importJson, $("import-json-name")]];
 const importText = $("import-text");
 let fileRead = 0;
 
@@ -1048,43 +1090,69 @@ function clearImportResult() {
   $("import-preview").hidden = true;
   importMessage();
 }
+function clearImportFiles(selected = null) {
+  for (const [field, label] of importFiles) {
+    if (field !== selected) field.value = "";
+    label.textContent = field.files[0]?.name ?? "Ningún archivo seleccionado";
+  }
+}
 function resetImportSource() {
   fileRead++;
-  importFile.value = "";
+  clearImportFiles();
   importText.value = "";
-  $("import-file-name").textContent = "Ningún archivo seleccionado";
   $("process-text").disabled = true;
   clearImportResult();
 }
 importMonth.addEventListener("change", resetImportSource);
 
 function showImportError(error) {
-  importMessage(error instanceof ReferenceError ? "No se pudo cargar el lector de Excel. Recarga el tablero." : error.message, true);
+  importMessage(error instanceof ReferenceError ? "No se pudo cargar el lector de datos. Recarga el tablero." : error.message, true);
 }
-importFile.addEventListener("change", async () => {
+async function readImportFile(input, format) {
   const read = ++fileRead;
-  const file = importFile.files[0];
+  const file = input.files[0];
   const month = importMonth.value;
-  $("import-file-name").textContent = file?.name ?? "Ningún archivo seleccionado";
+  clearImportFiles(input);
   clearImportResult();
   if (!file || !importMonth.reportValidity()) return;
   importText.value = "";
   $("process-text").disabled = true;
   importMessage("Leyendo y actualizando datos…");
   try {
-    if (!/\.xlsx$/i.test(file.name)) throw new Error("Selecciona un archivo .xlsx.");
-    const bytes = await file.arrayBuffer();
-    if (read !== fileRead) return;
-    const source = XLSX.read(bytes, { type: "array", cellDates: true, cellFormula: false, cellHTML: false });
-    applyImportedWorkbook(source, month);
+    if (!file.name.toLowerCase().endsWith("." + format)) throw new Error("Selecciona un archivo ." + format + ".");
+    if (format === "json") {
+      const contents = await file.text();
+      if (read !== fileRead) return;
+      let source;
+      try {
+        source = JSON.parse(contents);
+      } catch {
+        throw new Error("El archivo no contiene un JSON válido.");
+      }
+      if (typeof MonthlySalesImport === "undefined" || typeof MonthlySalesImport.fromJson !== "function") {
+        throw new Error("El lector de datos necesita actualizarse. Recarga el tablero.");
+      }
+      const data = MonthlySalesImport.fromJson(source, month);
+      if (data.needsValues) {
+        importMessage("Plantilla JSON reconocida. Completa al menos una venta en kilos o un conteo de clientes activados y vuelve a adjuntarla.");
+        return;
+      }
+      applyImportedData(data, month);
+    } else {
+      const bytes = await file.arrayBuffer();
+      if (read !== fileRead) return;
+      const source = XLSX.read(bytes, { type: "array", cellDates: true, cellFormula: false, cellHTML: false });
+      applyImportedWorkbook(source, month);
+    }
   } catch (error) {
     if (read === fileRead) showImportError(error);
   }
-});
+}
+importFile.addEventListener("change", () => readImportFile(importFile, "xlsx"));
+importJson.addEventListener("change", () => readImportFile(importJson, "json"));
 function updatePastedSource() {
   fileRead++;
-  importFile.value = "";
-  $("import-file-name").textContent = "Ningún archivo seleccionado";
+  clearImportFiles();
   $("process-text").disabled = !importText.value.trim();
   clearImportResult();
 }
@@ -1138,7 +1206,10 @@ function applyImportedWorkbook(source, month) {
       || typeof MonthlySalesImport.activationKey !== "function") {
     throw new Error("El lector de Excel necesita actualizarse. Recarga el tablero y vuelve a adjuntar el archivo.");
   }
-  const data = MonthlySalesImport.fromWorkbook(source, month);
+  applyImportedData(MonthlySalesImport.fromWorkbook(source, month), month);
+}
+
+function applyImportedData(data, month) {
   const current = readReport(month);
   const { changes, preview, unmatched } = matchImportRows(data, current);
   if (!changes.length) throw new Error("Ninguna categoría con valores coincide con los cuadros de ese mes.");
@@ -1169,6 +1240,267 @@ function applyImportedWorkbook(source, month) {
   if (data.cutoff && current.manual) message += " Se usaron los días hábiles del calendario manual.";
   if (storageError) message += " Los cambios pueden perderse al cerrar el navegador.";
   importMessage(message, storageError);
+}
+
+const githubRepository = $("github-repository");
+const githubBranch = $("github-branch");
+const githubToken = $("github-token");
+const githubButton = $("github-check");
+const githubPublish = $("github-publish");
+const publishedDatasetFile = "dataset.json";
+const publicationFormat = "venejugos-acumulado-1";
+const githubFields = [githubRepository, githubBranch, githubToken];
+
+try {
+  const preferred = JSON.parse(readStorage("github") ?? "{}");
+  githubRepository.value = preferred.repository ?? "";
+  githubBranch.value = preferred.branch ?? "";
+} catch {
+  // La carga del tablero puede continuar con los campos vacíos.
+}
+
+function githubStatus(message, failed = false) {
+  const status = $("github-status");
+  status.textContent = message;
+  status.hidden = !message;
+  status.classList.toggle("error", failed);
+}
+githubFields.forEach(field => field.addEventListener("input", () => githubStatus("")));
+
+function repositoryParts(input) {
+  const normalized = input.trim().replace(/^https:\/\/github\.com\//i, "")
+    .replace(/\/$/, "").replace(/\.git$/i, "");
+  const parts = /^([a-z0-9][a-z0-9-]{0,38})\/([a-z0-9._-]{1,100})$/i.exec(normalized);
+  if (!parts || [".", ".."].includes(parts[2])) return null;
+  return { owner: parts[1], name: parts[2] };
+}
+function githubRequestMessage(response, resource) {
+  if (response.status === 401) return "GitHub rechazó el token. Comprueba que sea válido y esté vigente.";
+  if (response.status === 429 || response.headers.get("x-ratelimit-remaining") === "0") {
+    return "Se alcanzó el límite de consultas de GitHub. Inténtalo más tarde.";
+  }
+  if (response.status === 403) return "GitHub denegó el acceso. Comprueba los permisos del token para este repositorio.";
+  if (response.status === 404) return resource === "branch"
+    ? "GitHub no encontró esa rama. Verifica el nombre y el permiso de lectura de contenido."
+    : "GitHub no encontró el repositorio o el token no tiene acceso.";
+  if (resource === "publication" && [409, 422].includes(response.status)) {
+    return "GitHub no aceptó el reemplazo. El archivo pudo cambiar o la rama puede estar protegida. Revisa el repositorio antes de intentarlo otra vez.";
+  }
+  return "GitHub devolvió el error HTTP " + response.status + ".";
+}
+function monthlyPublication(month, data) {
+  const snapshot = new Map();
+  let measured = false;
+  function category(name, value) {
+    const title = name.trim();
+    if (!title && value != null) throw new Error("Pon nombre a las filas con datos antes de publicar.");
+    if (!title) return null;
+    const code = MonthlySalesImport.activationKey(title);
+    if (!snapshot.has(code)) snapshot.set(code, { categoria: title });
+    return snapshot.get(code);
+  }
+
+  for (const [view, quotaField, adjustedField, salesField] of [
+    ["negotiations", "cuotaNegociacionesKg", "cuotaNegociacionesAjustadaKg", "negociacionesKg"],
+    ["volume", "cuotaKpiKg", "cuotaKpiAjustadaKg", "kpiKg"]
+  ]) {
+    const adjustment = data[marginFields[view]] ?? 0;
+    for (const row of data[view]) {
+      const item = category(row.name, row.sales ?? row.quota);
+      if (!item) continue;
+      if (Object.hasOwn(item, salesField)) throw new Error("Hay una categoría repetida en " + views[view].title + ".");
+      item[quotaField] = row.quota ?? null;
+      item[adjustedField] = row.quota == null ? null : Math.round(row.quota * (100 + adjustment)) / 100;
+      item[salesField] = row.sales ?? null;
+      measured ||= row.sales != null;
+    }
+  }
+  for (const row of data.activation) {
+    const item = category(row.name, row.actual);
+    if (!item) continue;
+    if (Object.hasOwn(item, "clientesActivados")) throw new Error("Hay una categoría repetida en KPI de activaciones.");
+    item.baseActivacion = row.base;
+    item.objetivoActivacionPct = row.target ?? null;
+    item.clientesActivados = row.actual ?? null;
+    measured ||= row.actual != null;
+  }
+  if (!measured) throw new Error("Carga ventas o clientes activados de ese mes antes de publicar.");
+  return {
+    formato: publicationFormat,
+    publicadoEn: new Date().toISOString(),
+    mes: month,
+    corte: calendar(month, data).cut,
+    ajusteCuotaPct: data.margin ?? 0,
+    ajusteKpiPct: data.volumeMargin ?? 0,
+    basesClientes: { ...data.clients },
+    filas: [...snapshot.values()]
+  };
+}
+
+function encodeDataset(data) {
+  const bytes = new TextEncoder().encode(JSON.stringify(data, null, 2) + "\n");
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function confirmGithubPublication(message) {
+  const dialog = $("github-publish-dialog");
+  $("github-publish-destination").textContent = message;
+  dialog.returnValue = "";
+  return new Promise(resolve => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "publish"), { once: true });
+    dialog.showModal();
+  });
+}
+
+async function publishGithubDataset(endpoint, request, repository, branch, month, snapshot) {
+  const resource = endpoint + "/contents/" + publishedDatasetFile;
+  const previous = await request(resource + "?ref=" + encodeURIComponent(branch));
+  if (!previous.ok && previous.status !== 404) throw new Error(githubRequestMessage(previous, "publication"));
+  const file = previous.ok ? await previous.json() : null;
+  if (file && (file.type !== "file" || typeof file.sha !== "string" || !file.sha)) {
+    throw new Error("La ruta dataset.json existe pero no es un archivo que se pueda reemplazar.");
+  }
+  const action = file ? "Reemplazar" : "Crear";
+  const audience = repository.private === false ? " El repositorio es público." : "";
+  if (!await confirmGithubPublication(action + " dataset.json de " + month + " en " + repository.full_name
+      + ", rama " + branch + "." + audience)) {
+    githubStatus("Publicación cancelada.");
+    return false;
+  }
+  if (!validMonth(month) || importMonth.value !== month) {
+    throw new Error("El mes cambió durante la consulta. Confirma la publicación para el mes seleccionado.");
+  }
+  githubStatus("Publicando los acumulados en GitHub…");
+  const payload = {
+    message: "Actualiza acumulados del dashboard " + month,
+    content: encodeDataset(snapshot),
+    branch,
+    ...(file ? { sha: file.sha } : {})
+  };
+  const response = await request(resource, payload);
+  if (!response.ok) throw new Error(githubRequestMessage(response, "publication"));
+  const current = readReport(month);
+  current.publicationRead = snapshot.publicadoEn;
+  writeStorage(month, JSON.stringify(current));
+  return true;
+}
+
+$("github-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (githubButton.disabled) return;
+  const publishing = event.submitter === githubPublish;
+  const repository = repositoryParts(githubRepository.value);
+  const desiredBranch = githubBranch.value.trim();
+  const token = githubToken.value.trim();
+  const month = importMonth.value;
+  if (!repository) {
+    githubStatus("Ingresa el repositorio como propietario/repositorio o usa su enlace de GitHub.", true);
+    githubRepository.focus();
+    return;
+  }
+  if (/\s|\.\./.test(desiredBranch) || desiredBranch === ".") {
+    githubStatus("Verifica el nombre de la rama.", true);
+    githubBranch.focus();
+    return;
+  }
+  if (!token || /\s/.test(token)) {
+    githubStatus("Ingresa un token de GitHub válido.", true);
+    githubToken.focus();
+    return;
+  }
+  let snapshot;
+  if (publishing) {
+    if (!importMonth.reportValidity() || !validMonth(month)) return;
+    try {
+      snapshot = monthlyPublication(month, readReport(month));
+    } catch (error) {
+      githubStatus(error.message, true);
+      return;
+    }
+  }
+  githubFields.forEach(field => { field.readOnly = true; });
+  githubButton.disabled = githubPublish.disabled = true;
+  githubStatus("Verificando acceso de lectura…");
+  const name = repository.owner + "/" + repository.name;
+  const endpoint = "https://api.github.com/repos/" + encodeURIComponent(repository.owner) + "/" + encodeURIComponent(repository.name);
+  async function request(url, payload) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      return await fetch(url, {
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer " + token,
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(payload ? { "Content-Type": "application/json" } : {})
+        },
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error",
+        signal: controller.signal,
+        ...(payload ? { method: "PUT", body: JSON.stringify(payload) } : {})
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  try {
+    const repoResult = await request(endpoint);
+    if (!repoResult.ok) throw new Error(githubRequestMessage(repoResult, "repository"));
+    const repo = await repoResult.json();
+    const branch = desiredBranch || repo.default_branch;
+    if (!branch || [".", ".."].includes(branch)) throw new Error("Ingresa el nombre de una rama existente.");
+    const branchResult = await request(endpoint + "/branches/" + encodeURIComponent(branch));
+    if (!branchResult.ok) throw new Error(githubRequestMessage(branchResult, "branch"));
+    githubRepository.value = name;
+    githubBranch.value = branch;
+    writeStorage("github", JSON.stringify({ repository: name, branch }));
+    if (publishing) {
+      const success = await publishGithubDataset(endpoint, request, { ...repo, full_name: name }, branch, month, snapshot);
+      if (success) githubStatus("dataset.json publicado en " + name + " · rama " + branch + ".");
+    } else {
+      githubStatus("Conexión verificada con " + name + " · rama " + branch + ".");
+    }
+  } catch (error) {
+    githubStatus(error.name === "AbortError" ? "GitHub tardó demasiado. Comprueba el estado del archivo antes de volver a publicar."
+      : error instanceof TypeError ? "No se pudo consultar GitHub. Comprueba tu conexión e inténtalo de nuevo."
+      : error.message, true);
+  } finally {
+    githubToken.value = "";
+    githubFields.forEach(field => { field.readOnly = false; });
+    githubButton.disabled = githubPublish.disabled = false;
+  }
+});
+
+async function readPublishedDataset() {
+  if (!["http:", "https:"].includes(location.protocol)) return;
+  const initialEdits = localEdits;
+  try {
+    const response = await fetch(new URL(publishedDatasetFile, location.href), { cache: "no-cache" });
+    if (!response.ok) return;
+    const snapshot = await response.json();
+    if (snapshot?.formato !== publicationFormat || !validMonth(snapshot.mes)
+        || !Number.isFinite(Date.parse(snapshot.publicadoEn)) || localEdits !== initialEdits || editing) return;
+    const current = readReport(snapshot.mes);
+    if (current.publicationRead && current.publicationRead >= snapshot.publicadoEn) return;
+    const parsed = MonthlySalesImport.fromJson(snapshot, snapshot.mes);
+    const { changes } = matchImportRows(parsed, current);
+    if (!changes.length) return;
+    for (const { row, field, value } of changes) row[field] = value;
+    const cut = snapshot.corte;
+    if (!current.manual && typeof cut === "string" && cut.slice(0, 7) === snapshot.mes
+        && /^\d{4}-\d{2}-\d{2}$/.test(cut) && Number.isFinite(parseDate(cut).getTime())) current.cutoff = cut;
+    current.publicationRead = snapshot.publicadoEn;
+    writeStorage(snapshot.mes, JSON.stringify(current));
+    if (!demo && selected === snapshot.mes) {
+      importNotice = "Acumulados publicados cargados desde dataset.json.";
+      render();
+    }
+  } catch {
+    // Si la web aún no dispone de datos publicados, se muestran los datos locales.
+  }
 }
 
 function parseQuotaEntries(params, key) {
@@ -1241,6 +1573,7 @@ const initialPanel = new URLSearchParams(location.search).get("pestana");
 if (initialPanel === "carga") tab = "import";
 if (initialPanel === "activaciones") tab = "activation";
 render();
+readPublishedDataset();
 </script>
 </body>
 </html>

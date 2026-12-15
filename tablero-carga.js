@@ -3,11 +3,11 @@
 const MonthlySalesImport = (() => {
   const headerError = "Incluye los encabezados Categoría y Venta kg o Clientes activados. Para el Reporte General usa los encabezados originales.";
   const aliases = {
-    category: ["descrsubcategoría", "subcategoría", "categoría", "línea", "producto", "descr producto", "descripción producto"],
-    kilos: ["kilos", "venta kg", "ventas kg", "kg vendidos", "peso neto", "venta kilos", "venta en kilos"],
-    negotiations: ["negociaciones kg", "negociaciones especiales kg", "kg negociaciones"],
-    volume: ["kpi kg", "kpi en kilos", "kg kpi", "ventas kpi kg"],
-    activated: ["activados", "clientes activados", "clientes activos", "activaciones"],
+    category: ["descrsubcategoría", "subcategoría", "categoría", "línea", "producto", "descr producto", "descripción producto", "category", "subcategory"],
+    kilos: ["kilos", "venta kg", "ventas kg", "kg vendidos", "peso neto", "venta kilos", "venta en kilos", "sales kg"],
+    negotiations: ["negociaciones kg", "negociaciones especiales kg", "kg negociaciones", "negotiations kg"],
+    volume: ["kpi kg", "kpi en kilos", "kg kpi", "ventas kpi kg", "volume kg"],
+    activated: ["activados", "clientes activados", "clientes activos", "activaciones", "activated", "activated clients", "active customers"],
     client: ["código cliente", "cod cliente", "id cliente", "ruc cliente", "rif cliente", "rif", "ruc", "cédula", "cliente"],
     branch: ["código direc cliente", "cod direc cliente", "código dirección cliente", "código dirección", "sucursal"],
     date: ["fecha factura", "fecha"],
@@ -104,7 +104,7 @@ const MonthlySalesImport = (() => {
       if (values.has(code)) throw new Error("La categoría " + category + " aparece más de una vez en el resumen.");
       values.set(code, { category, ...item });
     }
-    return { values, cutoff: "", count: values.size };
+    return { values, cutoff: "", count: values.size, summary: true };
   }
 
   function customerActivation(customers, customer, amount, credit, administrative) {
@@ -188,6 +188,74 @@ const MonthlySalesImport = (() => {
       ? details(rows, header, columns, month) : summary(rows, header, columns);
   }
 
+  function compactRows(data) {
+    const { r, subs, clientes, dias, productos } = data;
+    if (![r, subs, clientes, dias].every(Array.isArray) || (productos != null && !Array.isArray(productos))) {
+      throw new Error("El dataset.json debe incluir los registros, categorías, clientes y fechas.");
+    }
+    const header = ["DescrSubCategoría", "Kilos", "PrecioTotal", "CódigoCliente", "FechaFactura", "NúmeroFactura", "FacturaOrigen", "DescrProducto"];
+    const rows = r.map((entry, index) => {
+      if (!Array.isArray(entry) || entry.length < 8) throw new Error("Registro " + (index + 1) + " del JSON incompleto.");
+      const [client, , , category, day, kilos, amount, , document = 0, product = -1] = entry;
+      if (!Number.isInteger(client) || client < 0 || client >= clientes.length
+          || !Number.isInteger(category) || !subs[category]
+          || !Number.isInteger(day) || !dias[day]
+          || ![0, 1, 2].includes(document)) {
+        throw new Error("Registro " + (index + 1) + " del JSON inválido.");
+      }
+      const documentCode = ["FAC", "NCTESO", "NC"][document];
+      return [subs[category], kilos, amount, client, dias[day], documentCode, document === 2 ? "FAC" : "", productos?.[product]];
+    });
+    return [header, ...rows];
+  }
+
+  const jsonRowFields = ["filas", "datos", "data", "rows", "registros", "records", "categorias"];
+  const isJsonRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  const describeJsonKeys = value => Object.keys(value).slice(0, 6).map(name => name.slice(0, 32)).join(", ");
+
+  function jsonRows(source, month) {
+    let payload = source;
+    let headers;
+    while (isJsonRecord(payload)) {
+      if (Object.hasOwn(payload, "r") || Object.hasOwn(payload, "subs")) return compactRows(payload);
+      if (payload.mes != null || payload.month != null) {
+        const supplied = text(payload.mes ?? payload.month);
+        const period = supplied.replace(/^(0[1-9]|1[0-2])\/(\d{4})$/, "$2-$1");
+        if (period !== month) throw new Error("El mes del JSON (" + supplied.slice(0, 20) + ") no coincide con " + month + ".");
+      }
+      headers = payload.encabezados ?? payload.headers ?? headers;
+      const containers = jsonRowFields.filter(field => Object.hasOwn(payload, field)
+        && (Array.isArray(payload[field]) || isJsonRecord(payload[field])));
+      if (containers.length !== 1) {
+        const names = describeJsonKeys(payload);
+        const detail = names ? " Campos encontrados: " + names + "." : " El objeto está vacío.";
+        throw new Error((containers.length ? "El JSON contiene varias listas de datos." : "El JSON no contiene una lista de filas.") + detail
+          + " Usa la plantilla o una sola lista en filas, datos, data o rows.");
+      }
+      payload = payload[containers[0]];
+    }
+    if (!Array.isArray(payload)) throw new Error("El JSON debe contener una lista de filas o el dataset.json del reporte.");
+    if (!payload.length) throw new Error("La lista del JSON está vacía.");
+    if (payload.every(Array.isArray)) return headers ? [headers, ...payload] : payload;
+    if (!payload.every(isJsonRecord)) throw new Error("Usa filas con campos por categoría o una matriz con encabezados.");
+    const columns = [...new Set(payload.flatMap(Object.keys))];
+    return [columns, ...payload.map(record => columns.map(name => Object.hasOwn(record, name) ? record[name] : null))];
+  }
+
+  function fromJson(data, month) {
+    const rows = jsonRows(data, month);
+    if (!Array.isArray(rows[0])) throw new Error("Los encabezados del JSON deben estar en una lista.");
+    const parsed = analyze(rows, month);
+    if (!parsed) {
+      throw new Error("No se encontraron campos de categoría y acumulado. Usa categoria junto con ventaKg, negociacionesKg, kpiKg o clientesActivados.");
+    }
+    if (!parsed.count) {
+      if (parsed.summary && rows.length > 1) return { ...parsed, needsValues: true };
+      throw new Error("El JSON no tiene registros para el mes seleccionado.");
+    }
+    return parsed;
+  }
+
   function sheetRows(sheet) {
     const cells = Object.keys(sheet).filter(address => !address.startsWith("!"));
     if (!cells.length) return [];
@@ -248,5 +316,5 @@ const MonthlySalesImport = (() => {
     return data;
   }
 
-  return { fromWorkbook, key, activationKey, analyze: analyzeSheet, sheetRows };
+  return { fromWorkbook, fromJson, key, activationKey, analyze: analyzeSheet, sheetRows };
 })();
