@@ -237,7 +237,7 @@ dialog li + li { margin-top: 7px; }
   .import-preview th { font-size: 9px; }
 }
 </style>
-<link rel="stylesheet" href="assets/identidad.css?v=publicar-1">
+<link rel="stylesheet" href="assets/identidad.css?v=historial-1">
 </head>
 <body>
 <header>
@@ -400,12 +400,20 @@ dialog li + li { margin-top: 7px; }
             </label>
           </div>
           <p id="github-help" class="sheet-subtitle">Usa un token con permiso de lectura de contenido para verificar la conexión o de lectura y escritura para publicar. La publicación reemplaza <strong>dataset.json</strong> con los acumulados del mes seleccionado.</p>
+          <div class="github-session">
+            <label><input id="github-remember" type="checkbox"> Recordar el token en esta pestaña</label>
+            <button class="button quiet" type="button" id="github-forget" hidden>Olvidar token</button>
+          </div>
           <div class="github-actions">
             <button type="submit" class="button" id="github-check">Verificar conexión</button>
             <button type="submit" class="button primary" id="github-publish">Publicar datos en GitHub</button>
             <p id="github-status" role="status" hidden></p>
           </div>
         </form>
+        <details id="github-history" class="github-history" hidden>
+          <summary>Historial de publicaciones en este navegador</summary>
+          <ul id="github-history-entries"></ul>
+        </details>
       </section>
     </div>
   </section>
@@ -1249,7 +1257,11 @@ const githubButton = $("github-check");
 const githubPublish = $("github-publish");
 const publishedDatasetFile = "dataset.json";
 const publicationFormat = "venejugos-acumulado-1";
+const githubRemember = $("github-remember");
+const githubForget = $("github-forget");
 const githubFields = [githubRepository, githubBranch, githubToken];
+const tokenSessionKey = STORAGE_PREFIX + "github-token-session";
+let rememberedToken = null;
 
 try {
   const preferred = JSON.parse(readStorage("github") ?? "{}");
@@ -1257,6 +1269,91 @@ try {
   githubBranch.value = preferred.branch ?? "";
 } catch {
   // La carga del tablero puede continuar con los campos vacíos.
+}
+
+function storedGithubToken() {
+  try {
+    return JSON.parse(sessionStorage.getItem(tokenSessionKey) ?? "null");
+  } catch {
+    return null;
+  }
+}
+function forgetGithubToken(clearInput) {
+  rememberedToken = null;
+  try { sessionStorage.removeItem(tokenSessionKey); } catch { /* La sesión del navegador no está disponible. */ }
+  githubForget.hidden = true;
+  if (clearInput) {
+    githubToken.value = "";
+    githubRemember.checked = false;
+  }
+}
+const savedToken = storedGithubToken();
+if (typeof savedToken?.token === "string" && savedToken.token
+    && savedToken.repository === githubRepository.value.toLowerCase()) {
+  rememberedToken = savedToken;
+  githubToken.value = savedToken.token;
+  githubRemember.checked = true;
+  githubForget.hidden = false;
+}
+githubForget.addEventListener("click", () => {
+  forgetGithubToken(true);
+  githubStatus("Token olvidado en esta pestaña.");
+  githubToken.focus();
+});
+githubRemember.addEventListener("change", () => {
+  if (!githubRemember.checked) forgetGithubToken(false);
+});
+githubRepository.addEventListener("input", () => {
+  const repository = repositoryParts(githubRepository.value);
+  const name = repository ? (repository.owner + "/" + repository.name).toLowerCase() : "";
+  if (rememberedToken && rememberedToken.repository !== name) forgetGithubToken(true);
+});
+
+function publicationHistory() {
+  try {
+    const history = JSON.parse(readStorage("github-publications") ?? "[]");
+    return Array.isArray(history) ? history : [];
+  } catch {
+    return [];
+  }
+}
+function renderPublicationHistory(entries = publicationHistory()) {
+  const list = $("github-history-entries");
+  list.replaceChildren();
+  $("github-history").hidden = !entries.length;
+  for (const entry of entries) {
+    const repository = repositoryParts(String(entry?.repository ?? ""));
+    if (!repository || !validMonth(entry.month) || typeof entry.branch !== "string"
+        || !Number.isFinite(Date.parse(entry.publishedAt))) continue;
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = monthFormat.format(parseDate(entry.month + "-01"));
+    const destination = document.createElement("span");
+    destination.textContent = formatPublicationTime.format(new Date(entry.publishedAt)) + " · " + entry.repository + " · " + entry.branch;
+    const link = document.createElement("a");
+    const root = "https://github.com/" + encodeURIComponent(repository.owner) + "/" + encodeURIComponent(repository.name);
+    const commit = /^[0-9a-f]{40,64}$/i.test(entry.commit ?? "");
+    link.href = commit ? root + "/blob/" + entry.commit + "/" + publishedDatasetFile
+      : root + "/commits/" + encodeURIComponent(entry.branch) + "/" + publishedDatasetFile;
+    link.textContent = commit ? "Ver JSON de esta publicación" : "Ver historial del archivo en GitHub";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    item.append(title, destination, link);
+    list.append(item);
+  }
+  $("github-history").hidden = !list.childElementCount;
+}
+const formatPublicationTime = new Intl.DateTimeFormat("es-VE", { dateStyle: "short", timeStyle: "short" });
+renderPublicationHistory();
+function rememberPublication(repository, branch, snapshot, commit) {
+  const entry = {
+    repository, branch, month: snapshot.mes, publishedAt: snapshot.publicadoEn,
+    commit: /^[0-9a-f]{40,64}$/i.test(commit ?? "") ? commit : null
+  };
+  const entries = [entry, ...publicationHistory()];
+  writeStorage("github-publications", JSON.stringify(entries));
+  renderPublicationHistory(entries);
+  $("github-history").open = true;
 }
 
 function githubStatus(message, failed = false) {
@@ -1381,9 +1478,11 @@ async function publishGithubDataset(endpoint, request, repository, branch, month
   };
   const response = await request(resource, payload);
   if (!response.ok) throw new Error(githubRequestMessage(response, "publication"));
+  const result = await response.json().catch(() => null);
   const current = readReport(month);
   current.publicationRead = snapshot.publicadoEn;
   writeStorage(month, JSON.stringify(current));
+  rememberPublication(repository.full_name, branch, snapshot, result?.commit?.sha);
   return true;
 }
 
@@ -1421,7 +1520,7 @@ $("github-form").addEventListener("submit", async event => {
     }
   }
   githubFields.forEach(field => { field.readOnly = true; });
-  githubButton.disabled = githubPublish.disabled = true;
+  githubButton.disabled = githubPublish.disabled = githubRemember.disabled = githubForget.disabled = true;
   githubStatus("Verificando acceso de lectura…");
   const name = repository.owner + "/" + repository.name;
   const endpoint = "https://api.github.com/repos/" + encodeURIComponent(repository.owner) + "/" + encodeURIComponent(repository.name);
@@ -1448,7 +1547,10 @@ $("github-form").addEventListener("submit", async event => {
   }
   try {
     const repoResult = await request(endpoint);
-    if (!repoResult.ok) throw new Error(githubRequestMessage(repoResult, "repository"));
+    if (!repoResult.ok) {
+      if (repoResult.status === 401) forgetGithubToken(true);
+      throw new Error(githubRequestMessage(repoResult, "repository"));
+    }
     const repo = await repoResult.json();
     const branch = desiredBranch || repo.default_branch;
     if (!branch || [".", ".."].includes(branch)) throw new Error("Ingresa el nombre de una rama existente.");
@@ -1459,7 +1561,14 @@ $("github-form").addEventListener("submit", async event => {
     writeStorage("github", JSON.stringify({ repository: name, branch }));
     if (publishing) {
       const success = await publishGithubDataset(endpoint, request, { ...repo, full_name: name }, branch, month, snapshot);
-      if (success) githubStatus("dataset.json publicado en " + name + " · rama " + branch + ".");
+      if (success) {
+        if (githubRemember.checked) {
+          rememberedToken = { repository: name.toLowerCase(), token };
+          try { sessionStorage.setItem(tokenSessionKey, JSON.stringify(rememberedToken)); } catch { /* El token sigue disponible en la página abierta. */ }
+          githubForget.hidden = false;
+        }
+        githubStatus("dataset.json publicado en " + name + " · rama " + branch + ".");
+      }
     } else {
       githubStatus("Conexión verificada con " + name + " · rama " + branch + ".");
     }
@@ -1468,9 +1577,9 @@ $("github-form").addEventListener("submit", async event => {
       : error instanceof TypeError ? "No se pudo consultar GitHub. Comprueba tu conexión e inténtalo de nuevo."
       : error.message, true);
   } finally {
-    githubToken.value = "";
+    if (rememberedToken?.token !== token || rememberedToken.repository !== name.toLowerCase()) githubToken.value = "";
     githubFields.forEach(field => { field.readOnly = false; });
-    githubButton.disabled = githubPublish.disabled = false;
+    githubButton.disabled = githubPublish.disabled = githubRemember.disabled = githubForget.disabled = false;
   }
 });
 

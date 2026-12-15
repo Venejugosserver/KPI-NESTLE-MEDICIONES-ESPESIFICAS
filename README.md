@@ -32,9 +32,9 @@ El resumen también puede ser una lista directa o estar dentro de `data`, `datos
 
 ## Conexión con GitHub
 
-En **Carga de Excel**, ingresa un repositorio, la rama y un token personal con acceso de lectura al contenido. Si dejas la rama vacía, se verifica la rama predeterminada. El repositorio y la rama se guardan en el navegador cuando la verificación es exitosa. El token se elimina después de cada operación.
+En **Carga de Excel**, ingresa un repositorio, la rama y un token personal con acceso de lectura al contenido. Si dejas la rama vacía, se verifica la rama predeterminada. El repositorio y la rama se guardan en el navegador cuando la verificación es exitosa. Puedes marcar **Recordar el token en esta pestaña** antes de publicar para reutilizarlo hasta cerrar la pestaña. **Olvidar token** lo borra de esa sesión.
 
-Para publicar, carga primero las ventas o activaciones del mes. Ingresa un token de GitHub con permiso **Contents: Read and write**, selecciona **Publicar datos en GitHub** y confirma el repositorio, la rama y el mes. La publicación crea o reemplaza `dataset.json` en la raíz y guarda solo las cifras por categoría, las cuotas y las bases. La web carga los nuevos acumulados de ese archivo al abrirse y conserva las ediciones locales mientras la publicación siga siendo la misma.
+Para publicar, carga primero las ventas o activaciones del mes. Ingresa un token de GitHub con permiso **Contents: Read and write**, selecciona **Publicar datos en GitHub** y confirma el repositorio, la rama y el mes. La publicación crea o reemplaza `dataset.json` en la raíz y guarda solo las cifras por categoría, las cuotas y las bases. La web carga los nuevos acumulados de ese archivo al abrirse y conserva las ediciones locales mientras la publicación siga siendo la misma. El **Historial de publicaciones** guarda en el navegador la fecha, el mes, el repositorio y la rama, con un enlace al JSON de cada publicación en GitHub.
 
 ## Identidad gráfica
 

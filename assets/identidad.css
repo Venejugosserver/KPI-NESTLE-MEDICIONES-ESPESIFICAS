@@ -111,3 +111,14 @@ h2 { color: var(--blue); font-size: 23px; }
 @media (max-width: 690px) {
   .github-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.github-session { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
+.github-session label { display: inline-flex; align-items: center; gap: 7px; }
+.import-fields .github-session input[type=checkbox] { width: auto; margin: 0; accent-color: var(--blue); }
+.github-session .button { min-height: 28px; padding: 3px 6px; font-size: 11px; }
+.github-history { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; }
+.github-history summary { cursor: pointer; color: var(--blue); font-weight: 750; }
+.github-history ul { max-height: 185px; overflow: auto; list-style: none; margin: 8px 0 0; padding: 0; }
+.github-history li { display: grid; gap: 3px; padding: 7px 0; border-top: 1px solid #e8eef8; overflow-wrap: anywhere; }
+.github-history li span { color: var(--muted); }
+.github-history a { color: var(--blue); font-weight: 700; justify-self: start; }
