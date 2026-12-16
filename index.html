@@ -34,14 +34,14 @@
   font-synthesis: none;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; }
+body { margin: 0; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button, input, select { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid #246ca1; outline-offset: 3px; }
 button:disabled { cursor: not-allowed; opacity: .48; }
 [hidden] { display: none !important; }
-.wrap { width: min(100% - 72px, 1330px); margin-inline: auto; }
+.wrap { width: min(100% - clamp(24px, 5vw, 88px), 1680px); margin-inline: auto; }
 header { background: var(--white); border-bottom: 1px solid var(--line); }
 .top { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 12px; }
@@ -115,7 +115,7 @@ h2 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -.036em; }
 .client-box { background: #f4f7f9; border: 1px solid #e2eaf0; padding: 10px 12px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .client-box strong { font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .client-box input { width: min(84px, 100%); }
-.scroll { overflow: auto; scrollbar-color: #a4b7c5 #edf2f5; }
+.scroll { position: relative; overflow: auto; scrollbar-color: #a4b7c5 #edf2f5; }
 table { width: 100%; min-width: 935px; border-collapse: separate; border-spacing: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
 table.activation { min-width: 1035px; }
 table.editable { min-width: 1070px; }
@@ -150,7 +150,7 @@ tfoot th { font-size: 11px; }
 .cell-input::placeholder { color: #617488; }
 .remove { border: 1px solid transparent; background: transparent; border-radius: 5px; color: #62241f; min-width: 28px; min-height: 27px; font-size: 17px; line-height: 1; }
 .remove:hover { background: #fae7ea; border-color: #f0ccd1; }
-.scroll-hint { display: none; }
+.scroll-hint { margin: 0; padding: 0 19px 8px; color: var(--muted); font-size: 12px; }
 .sheet-footer { padding: 10px 19px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 12px; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -195,49 +195,43 @@ dialog li + li { margin-top: 7px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 1500px) { main { padding-top: 42px; } }
 @media (max-width: 930px) {
-  .wrap { width: calc(100% - 40px); }
   .hero { grid-template-columns: 1fr minmax(345px, 45%); gap: 18px; }
   .calendar { padding-inline: 12px; }
   .calendar-stats > div + div { padding-left: 9px; }
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 690px) {
-  .wrap { width: calc(100% - 28px); }
-  .top { gap: 8px; height: 62px; }
+@media (max-width: 760px) {
+  .top { gap: 8px; }
   .brand { gap: 7px; }
   .brand-detail { font-size: 10px; }
   .actions { gap: 3px; }
-  .actions .button { padding-inline: 7px; min-height: 35px; font-size: 11px; }
+  .actions .button { padding-inline: 8px; min-height: 44px; font-size: 12px; }
   main { padding-top: 22px; }
   .hero { grid-template-columns: 1fr; gap: 17px; margin-bottom: 15px; }
   .lead { margin: 8px 0 10px; }
   .calendar { padding-inline: 14px; }
-  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; }
+  .overview { gap: 8px; margin-bottom: 14px; }
   .metric-card.transfer { gap: 5px; }
   .transfer-summary { font-size: 10px; }
   .import-body { padding-inline: 12px; }
   .import-columns { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .metric-card { padding: 8px; }
-  .metric-top { gap: 5px; flex-wrap: wrap; font-size: 11px; min-height: 47px; align-content: start; }
-  .metric-top .label { order: 2; width: 100%; line-height: 1.15; }
+  .metric-top { gap: 6px; font-size: 12px; min-height: 32px; }
+  .metric-top .label { line-height: 1.2; }
   .metric-top .symbol { width: 22px; height: 20px; font-size: 12px; }
   .metric-main { margin-top: 5px; }
   .metric-main strong { font-size: 20px; }
-  .metric-main span { font-size: 9px; }
+  .metric-main span { font-size: 11px; }
   .metric-bottom { gap: 4px; margin-top: 6px; }
-  .metric-bottom output { font-size: 9px; }
+  .metric-bottom output { font-size: 10px; }
   .sheet-header { padding-inline: 12px; align-items: flex-start; flex-wrap: wrap; }
   .sheet-footer { padding-inline: 12px; flex-wrap: wrap; }
-  .scroll-hint { display: inline; }
   .client-grid { padding-inline: 12px; gap: 5px; }
   .client-box { flex-direction: column; align-items: flex-start; padding-inline: 7px; font-size: 10px; }
   .client-box input { width: 100%; }
-  .import-preview table { min-width: 238px; }
-  .import-preview :is(th, td) { padding-inline: 5px; }
-  .import-preview th, .import-preview td:first-child { white-space: normal; }
-  .import-preview th { font-size: 9px; }
 }
 </style>
-<link rel="stylesheet" href="assets/identidad.css?v=historial-1">
+<link rel="stylesheet" href="assets/identidad.css?v=adaptable-1">
 </head>
 <body>
 <header>
@@ -334,11 +328,12 @@ dialog li + li { margin-top: 7px; }
         <div class="summary-rate"><span>Proyección frente a la meta</span><strong id="summary-rate"></strong></div>
       </section>
     </div>
-    <div class="scroll" tabindex="0" role="region" aria-labelledby="sheet-title">
-      <table id="table" aria-labelledby="sheet-title"></table>
+    <p class="scroll-hint" id="table-hint" hidden>Desplaza la tabla para ver más columnas.</p>
+    <div class="scroll" id="table-region" role="region" aria-labelledby="sheet-title" aria-describedby="table-hint">
+      <table id="table" aria-labelledby="sheet-title" role="table"></table>
     </div>
     <div class="sheet-footer">
-      <span><span id="sheet-note"></span> <span class="scroll-hint">Desliza la tabla para ver más columnas.</span></span>
+      <span id="sheet-note"></span>
       <div class="legend" aria-label="Cumplimiento proyectado frente a la meta">
         <span><i class="dot low"></i>Menos de 70 %</span>
         <span><i class="dot warn"></i>70 a &lt;100 %</span>
@@ -383,7 +378,7 @@ dialog li + li { margin-top: 7px; }
       </form>
       <p class="import-status" id="import-message" role="status" hidden></p>
       <div id="import-preview" class="scroll import-preview" tabindex="0" role="region" aria-label="Resultado de la carga" hidden>
-        <table id="import-table" aria-label="Datos actualizados"></table>
+        <table id="import-table" aria-label="Datos actualizados" role="table"></table>
       </div>
       <section class="github-panel" aria-labelledby="github-title">
         <h3 id="github-title">Conexión con GitHub</h3>
@@ -805,8 +800,28 @@ function tableHTML(heads, rows, totalCols, totalLabel, empty) {
   const body = rows || '<tr><td class="empty" colspan="' + (heads.length + (editing ? 1 : 0)) + '">' + empty + "</td></tr>";
   return "<thead><tr>" + header + actions + "</tr></thead><tbody>" + body + "</tbody><tfoot><tr>"
     + '<th scope="row">' + totalLabel + "</th>"
-    + totalCols.map(key => key === "blank" ? "<td></td>" : calculatedCell(key)).join("")
-    + (editing ? "<td></td>" : "") + "</tr></tfoot>";
+    + totalCols.map(key => key === "blank" ? '<td class="total-placeholder"></td>' : calculatedCell(key)).join("")
+    + (editing ? '<td class="total-placeholder"></td>' : "") + "</tr></tfoot>";
+}
+function labelCompactTable(table) {
+  const headings = [...table.tHead.rows[0].cells].map(cell => cell.textContent.trim());
+  for (const section of [table.tHead, ...table.tBodies, table.tFoot].filter(Boolean)) {
+    section.setAttribute("role", "rowgroup");
+    for (const row of section.rows) {
+      row.setAttribute("role", "row");
+      for (const cell of row.cells) {
+        const role = cell.tagName === "TD" ? "cell" : cell.scope === "row" ? "rowheader" : "columnheader";
+        cell.setAttribute("role", role);
+        if (role === "cell" && cell.cellIndex > 0) cell.dataset.label = headings[cell.cellIndex];
+      }
+    }
+  }
+}
+function updateTableOverflow() {
+  const region = $("table-region");
+  const overflows = region.clientWidth > 0 && region.scrollWidth > region.clientWidth;
+  region.tabIndex = overflows ? 0 : -1;
+  $("table-hint").hidden = !overflows;
 }
 function applyResults(container, values) {
   container.querySelectorAll("[data-result]").forEach(cell => {
@@ -959,10 +974,12 @@ function render() {
   }).join("") : "";
   $("table").className = (tab === "activation" ? "activation " : "") + (editing ? "editable" : "");
   $("table").innerHTML = tab === "activation" ? activityTable() : kiloTable();
+  labelCompactTable($("table"));
   $("sheet-note").textContent = tab === "activation"
     ? "El % proyectado usa la base de clientes. Su color indica cumplimiento frente a la meta."
     : "El % proyectado compara el cierre estimado con la cuota ajustada del mes.";
   refreshMetrics();
+  updateTableOverflow();
   updateSaveState();
 }
 function shiftMonth(direction) {
@@ -983,6 +1000,9 @@ $("overview").addEventListener("click", event => {
   tab = button.dataset.tab;
   if (tab === "import") editing = false;
   render();
+  if (matchMedia("(max-width: 760px)").matches) {
+    $(tab === "import" ? "import-panel" : "sheet").scrollIntoView({ block: "start" });
+  }
 });
 $("mode-button").addEventListener("click", () => {
   if (!formIsValid()) return;
@@ -1258,6 +1278,7 @@ function applyImportedData(data, month) {
     + [...preview.values()].map(item => "<tr><td>" + escapeHTML(item.category) + "</td>"
       + ["negotiations", "volume", "activation"].map(view => "<td>" + fmt(item[view]) + "</td>").join("") + "</tr>").join("")
     + "</tbody>";
+  labelCompactTable($("import-table"));
   $("import-preview").hidden = false;
   const updated = Object.keys(views).filter(view => changes.some(change => change.view === view));
   let message = fmt(preview.size) + " categorías actualizadas en " + new Intl.ListFormat("es").format(updated.map(view => views[view].title)) + ".";
@@ -1704,6 +1725,7 @@ const initialPanel = new URLSearchParams(location.search).get("pestana");
 if (initialPanel === "carga") tab = "import";
 if (initialPanel === "activaciones") tab = "activation";
 render();
+new ResizeObserver(updateTableOverflow).observe($("table-region"));
 readPublishedDataset();
 </script>
 </body>

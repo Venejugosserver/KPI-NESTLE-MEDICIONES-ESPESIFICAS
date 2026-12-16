@@ -80,7 +80,7 @@ h2 { color: var(--blue); font-size: 23px; }
   .hero { grid-template-columns: minmax(0, 1fr) minmax(288px, 45%); gap: 16px; }
   .hero h1 { font-size: clamp(34px, 6vw, 54px); }
 }
-@media (max-width: 690px) {
+@media (max-width: 760px) {
   .top { height: 66px; }
   .brand { gap: 7px; }
   .brand-logo { width: 67px; }
@@ -97,6 +97,77 @@ h2 { color: var(--blue); font-size: 23px; }
   .analysis-chart, .analysis-summary { padding: 11px; }
   .summary-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
   .summary-values div { flex-direction: column; gap: 3px; }
+
+  .calendar-head { flex-wrap: wrap; gap: 4px 10px; }
+  .calendar .button, .calendar .arrow { min-height: 44px; }
+  .calendar .arrow { min-width: 44px; }
+  .calendar .period-name { white-space: normal; }
+  .calendar-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .calendar-stats > div + div { padding-left: 7px; }
+  .calendar-stats span { font-size: 11px; }
+  .analysis-head { flex-wrap: wrap; }
+  .chart-picker select { min-height: 44px; padding-inline: 8px; }
+  .chart-bars { max-height: 230px; }
+  .chart-row { min-height: 44px; }
+  .chart-category { white-space: normal; overflow-wrap: anywhere; }
+  .summary-reset { min-height: 44px; }
+  .client-box strong { font-size: clamp(16px, 4vw, 20px); }
+  .client-box span { font-size: 11px; overflow-wrap: anywhere; }
+  .sheet-tools .button, .import-body .button, .dialog-actions .button { min-height: 44px; white-space: normal; }
+  .form-grid input, .import-fields :is(input:not(.visually-hidden), textarea), .cell-input, .chart-picker select {
+    font-size: 16px;
+  }
+  .form-grid input, .import-fields input:not(.visually-hidden), .cell-input, .file-choice { min-height: 44px; }
+  .import-fields .github-session input[type=checkbox] { min-height: 0; width: 18px; height: 18px; }
+  .github-session label { min-height: 44px; }
+  .import-source, .import-fields label, .file-choice, .client-box { min-width: 0; }
+  .github-actions > * { max-width: 100%; }
+  dialog { max-height: calc(100dvh - 26px); padding: 16px; overflow: auto; }
+  #github-publish-destination { overflow-wrap: anywhere; }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  #table-region { padding: 0 12px 4px; }
+  .scroll.import-preview { max-height: 60dvh; padding: 8px; }
+  :is(#table, #import-table) { display: block; min-width: 0; width: 100%; }
+  :is(#table, #import-table) thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  :is(#table, #import-table) :is(tbody, tfoot) { display: block; }
+  :is(#table, #import-table) tr {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+    margin-bottom: 10px; border: 1px solid var(--line); border-radius: 9px;
+    overflow: hidden; background: var(--line);
+  }
+  :is(#table, #import-table) :is(td, tfoot th) {
+    display: block; position: static; min-width: 0; height: auto; padding: 8px;
+    border: 0; background: white; text-align: left; white-space: normal;
+    font-size: 13px; overflow-wrap: anywhere;
+  }
+  :is(#table, #import-table) :is(tbody td:first-child, tfoot th) {
+    grid-column: 1 / -1; padding: 10px; background: #eaf1fa; color: var(--blue); font-weight: 760;
+  }
+  #table tbody td.category { background: #eaf1fa; }
+  #table td.empty { color: var(--muted); font-weight: 400; text-align: center; }
+  :is(#table, #import-table) td[data-label]::before {
+    display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 650;
+    content: attr(data-label);
+    content: attr(data-label) / "";
+  }
+  #table td.total-placeholder { display: none; }
+  #table .cell-input { width: 100%; max-width: 100%; }
+  #table .remove { min-width: 44px; min-height: 44px; }
+  #table .chip { font-size: 12px; }
+}
+@media (max-width: 440px) {
+  .github-actions { align-items: stretch; flex-direction: column; }
+}
+@media (max-width: 375px) {
+  .metric-top .symbol { display: none; }
+  .metric-top .label { overflow-wrap: anywhere; }
+  .metric-card .metric-top { min-height: 30px; }
+  .summary-values dd { font-size: 13px; overflow-wrap: anywhere; }
+  #table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  dialog .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .github-panel { margin-top: 20px; padding: 15px; border: 1px solid var(--line); border-radius: 9px; background: #f9fbfe; }
@@ -108,7 +179,7 @@ h2 { color: var(--blue); font-size: 23px; }
 .github-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 #github-status { color: var(--blue); font-size: 12px; overflow-wrap: anywhere; }
 #github-status.error { color: var(--danger); }
-@media (max-width: 690px) {
+@media (max-width: 760px) {
   .github-fields { grid-template-columns: minmax(0, 1fr); }
 }
 
