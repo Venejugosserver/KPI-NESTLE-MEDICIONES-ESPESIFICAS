@@ -451,13 +451,13 @@ dialog li + li { margin-top: 7px; }
     <li><strong>Proyección al cierre.</strong> Divide el acumulado entre los días hábiles transcurridos y multiplícalo por los días hábiles del mes.</li>
     <li><strong>Negociaciones.</strong> La cuota ajustada suma el margen a la cuota base. Los porcentajes y faltantes se miden contra la cuota ajustada. El margen inicial es 2 % y se puede editar.</li>
     <li><strong>KPI en kilos.</strong> Los porcentajes y faltantes se miden contra la cuota ajustada. En ambos cuadros de kilos, la meta diaria divide el faltante actual entre los días hábiles restantes.</li>
-    <li><strong>Activaciones.</strong> La meta es la base seleccionada multiplicada por el objetivo, redondeada al entero más cercano. El porcentaje de activación usa la base de clientes. El color de la proyección compara los clientes proyectados con la meta. Los totales suman activaciones por categoría.</li>
+    <li><strong>Activaciones.</strong> Por categoría, la meta es la base seleccionada multiplicada por el objetivo. La meta general es el total de clientes del maestro Nestlé. Para el porcentaje general se cuentan una sola vez los clientes activos de todas las categorías Nestlé del reporte, incluyendo las que no figuran en este cuadro. Cada sucursal se identifica por su código de dirección, igual que en el maestro.</li>
     <li><strong>Campos vacíos.</strong> Se muestran con un guion. Registra cero si confirmaste que el acumulado fue cero. Las proyecciones requieren días transcurridos y el cumplimiento total requiere datos completos.</li>
   </ul>
   <div class="dialog-actions"><button class="button primary" type="button" data-close="method-dialog">Entendido</button></div>
 </dialog>
 <script src="vendor/sheetjs-0.20.3.min.js"></script>
-<script src="tablero-carga.js?v=7"></script>
+<script src="tablero-carga.js?v=8"></script>
 <script>
 "use strict";
 const nutririndeTarget = ["NUTRIRINDE 200 GR", 10];
@@ -472,7 +472,7 @@ const marginFields = { negotiations: "margin", volume: "volumeMargin" };
 const views = {
   negotiations: { title: "Negociaciones especiales", subtitle: "Cuotas y ventas de las negociaciones comerciales.", unit: "kg vendidos" },
   volume: { title: "KPI en kilos", subtitle: "Seguimiento del volumen facturado frente a la cuota ajustada.", unit: "kg vendidos" },
-  activation: { title: "KPI de activaciones", subtitle: "Cobertura por categoría y proyección de clientes al cierre.", unit: "activaciones" }
+  activation: { title: "KPI de activaciones", subtitle: "Cobertura de la cartera Nestlé y detalle por categoría.", unit: "clientes únicos" }
 };
 const numberFormat = new Intl.NumberFormat("es-VE", { maximumFractionDigits: 2, useGrouping: true });
 const monthFormat = new Intl.DateTimeFormat("es-VE", { month: "long", year: "numeric" });
@@ -512,6 +512,7 @@ function newReport() {
     negotiations: [kiloRow()],
     volume: ["Caldos", "Sopas", "Cerelac", "Nestum"].map(name => kiloRow(name)),
     activation: defaultActivity(),
+    activatedUnique: null,
     nutririnde200Configured: true,
     decemberActivationTargetsConfigured: true
   };
@@ -520,6 +521,7 @@ function exampleReport() {
   const report = newReport();
   report.cutoff = "2026-12-14";
   report.clients = { nestle: 620, ab: 490, confites: 370 };
+  report.activatedUnique = 415;
   report.negotiations = [
     kiloRow("Caldos", 1900, 570), kiloRow("Sopas", 1350, 372),
     kiloRow("Sazonadores", 1080, 330), kiloRow("La Campesina", 960, 302),
@@ -706,31 +708,24 @@ function kiloStats(view, timing) {
   total.sales = sum(used.map(row => row.sales));
   return { rows, total, count: used.length };
 }
+function activityMetrics(base, goal, actual, timing) {
+  const estimate = projection(actual, timing);
+  const projected = estimate == null ? null : Math.round(estimate);
+  const missing = gap(goal, actual);
+  return {
+    base, goal, actual, achieved: ratio(actual, base), missing,
+    projected, projectedRatio: ratio(projected, base), projectedGoal: ratio(projected, goal),
+    daily: timing.remaining > 0 && missing != null ? Math.ceil(missing / timing.remaining) : null
+  };
+}
 function activityStats(timing) {
   const rows = report.activation.map(row => {
     const base = report.clients[row.base];
     const goal = base != null && row.target != null ? Math.round(base * row.target / 100) : null;
-    const projectedCount = projection(row.actual, timing);
-    const projected = projectedCount == null ? null : Math.round(projectedCount);
-    const missing = gap(goal, row.actual);
-    return {
-      base, goal, actual: row.actual, achieved: ratio(row.actual, base), missing,
-      projected, projectedRatio: ratio(projected, base), projectedGoal: ratio(projected, goal),
-      daily: timing.remaining > 0 && missing != null ? Math.ceil(missing / timing.remaining) : null
-    };
+    return activityMetrics(base, goal, row.actual, timing);
   });
-  const totalGoal = sumComplete(rows.map(row => row.goal));
-  const measured = sumComplete(rows.map(row => row.actual));
-  const estimate = sumComplete(rows.map(row => row.projected));
-  return {
-    rows,
-    total: {
-      goal: totalGoal, actual: sum(rows.map(row => row.actual)),
-      projected: estimate, projectedGoal: ratio(estimate, totalGoal),
-      missing: gap(totalGoal, measured),
-      daily: sumComplete(rows.map(row => row.daily))
-    }
-  };
+  const master = report.clients.nestle;
+  return { rows, total: activityMetrics(master, master, report.activatedUnique ?? null, timing) };
 }
 function chip(value, benchmark = value) {
   const tone = benchmark == null ? "" : benchmark >= 1 ? "good" : benchmark >= .7 ? "warn" : "low";
@@ -790,8 +785,8 @@ function activityTable() {
       + ["achieved", "missing", "projected", "projectedRatio", "daily"].map(calculatedCell).join("")
       + removeCell(index) + "</tr>";
   }).join("");
-  const totalCols = ["blank", "blank", "blank", "goal", "actual", "blank", "missing", "projected", "blank", "daily"];
-  return tableHTML(heads, rows, totalCols, "Suma por categoría", "Agrega una categoría para registrar sus activaciones.");
+  const totalCols = ["blank", "blank", "blank", "goal", "actual", "achieved", "missing", "projected", "projectedRatio", "daily"];
+  return tableHTML(heads, rows, totalCols, "Total cartera Nestlé", "Agrega una categoría para registrar sus activaciones.");
 }
 function tableHTML(heads, rows, totalCols, totalLabel, empty) {
   const header = heads.map((label, index) =>
@@ -877,9 +872,10 @@ function drawAnalysis(metrics) {
 
   const selectedAnalysis = plotted.find(item => item.i === chartCategory);
   const detail = selectedAnalysis?.row ?? metrics.total;
-  $("summary-name").textContent = selectedAnalysis?.title ?? "Resumen del indicador";
+  $("summary-name").textContent = selectedAnalysis?.title ?? (activity ? "Total cartera Nestlé" : "Resumen del indicador");
   $("chart-reset").hidden = !selectedAnalysis;
-  $("summary-actual").textContent = labelValue(activity ? detail.actual : detail.sales);
+  $("summary-actual").textContent = labelValue(activity ? detail.actual : detail.sales)
+    + (activity && !selectedAnalysis && detail.achieved != null ? " · " + percent(detail.achieved) : "");
   $("summary-goal").textContent = labelValue(detail.goal);
   $("summary-forecast").textContent = labelValue(detail.projected);
   $("summary-rate").textContent = percent(ratio(detail.projected, detail.goal));
@@ -976,7 +972,7 @@ function render() {
   $("table").innerHTML = tab === "activation" ? activityTable() : kiloTable();
   labelCompactTable($("table"));
   $("sheet-note").textContent = tab === "activation"
-    ? "El % proyectado usa la base de clientes. Su color indica cumplimiento frente a la meta."
+    ? "El total incluye clientes únicos de todas las categorías Nestlé del reporte. Su porcentaje se calcula sobre el maestro."
     : "El % proyectado compara el cierre estimado con la cuota ajustada del mes.";
   refreshMetrics();
   updateTableOverflow();
@@ -1259,15 +1255,25 @@ function applyImportedWorkbook(source, month) {
   applyImportedData(MonthlySalesImport.fromWorkbook(source, month), month);
 }
 
+function applySalesMeasures(current, data, changes, cutoff) {
+  for (const { row, field, value } of changes) row[field] = value;
+  if (data.activatedUnique !== undefined || changes.some(change => change.view === "activation")
+      || (cutoff && cutoff !== current.cutoff)) {
+    current.activatedUnique = data.activatedUnique ?? null;
+  }
+  if (cutoff) current.cutoff = cutoff;
+}
+
 function applyImportedData(data, month) {
   const current = readReport(month);
   const { changes, preview, unmatched } = matchImportRows(data, current);
-  if (!changes.length) throw new Error("Ninguna categoría con valores coincide con los cuadros de ese mes.");
+  if (!changes.length && data.activatedUnique == null) {
+    throw new Error("Ninguna categoría con valores coincide con los cuadros de ese mes.");
+  }
   const cutoff = data.cutoff && !current.manual ? data.cutoff : "";
 
   activateMonth(month);
-  for (const { row, field, value } of changes) row[field] = value;
-  if (cutoff) report.cutoff = cutoff;
+  applySalesMeasures(report, data, changes, cutoff);
   editing = false;
   importNotice = "Carga aplicada y guardada en este navegador.";
   persist();
@@ -1279,9 +1285,15 @@ function applyImportedData(data, month) {
       + ["negotiations", "volume", "activation"].map(view => "<td>" + fmt(item[view]) + "</td>").join("") + "</tr>").join("")
     + "</tbody>";
   labelCompactTable($("import-table"));
-  $("import-preview").hidden = false;
+  $("import-preview").hidden = !preview.size;
   const updated = Object.keys(views).filter(view => changes.some(change => change.view === view));
-  let message = fmt(preview.size) + " categorías actualizadas en " + new Intl.ListFormat("es").format(updated.map(view => views[view].title)) + ".";
+  let message = preview.size
+    ? fmt(preview.size) + " categorías actualizadas en " + new Intl.ListFormat("es").format(updated.map(view => views[view].title)) + "."
+    : "Se actualizó el total de clientes de la cartera Nestlé.";
+  if (data.activatedUnique != null) message += " Clientes únicos de Nestlé: " + fmt(data.activatedUnique) + ".";
+  else if (changes.some(change => change.view === "activation")) {
+    message += " Para calcular clientes únicos, carga el Reporte General con el detalle de ventas.";
+  }
   if (unmatched) message += " " + fmt(unmatched) + " categorías del archivo sin destino.";
   const productKey = MonthlySalesImport.activationKey(nutririndeTarget[0]);
   if (current.activation.some(row => MonthlySalesImport.activationKey(row.name) === productKey) && data.values.get(productKey)?.activated == null) {
@@ -1430,7 +1442,7 @@ function githubRequestMessage(response, resource) {
 }
 function monthlyPublication(month, data) {
   const snapshot = new Map();
-  let measured = false;
+  let measured = data.activatedUnique != null;
   function category(name, value) {
     const title = name.trim();
     if (!title && value != null) throw new Error("Pon nombre a las filas con datos antes de publicar.");
@@ -1473,6 +1485,7 @@ function monthlyPublication(month, data) {
     ajusteCuotaPct: data.margin ?? 0,
     ajusteKpiPct: data.volumeMargin ?? 0,
     basesClientes: { ...data.clients },
+    clientesActivadosUnicos: data.activatedUnique ?? null,
     filas: [...snapshot.values()]
   };
 }
@@ -1639,11 +1652,11 @@ async function readPublishedDataset() {
     if (current.publicationRead && current.publicationRead >= snapshot.publicadoEn) return;
     const parsed = MonthlySalesImport.fromJson(snapshot, snapshot.mes);
     const { changes } = matchImportRows(parsed, current);
-    if (!changes.length) return;
-    for (const { row, field, value } of changes) row[field] = value;
+    if (!changes.length && parsed.activatedUnique == null) return;
     const cut = snapshot.corte;
-    if (!current.manual && typeof cut === "string" && cut.slice(0, 7) === snapshot.mes
-        && /^\d{4}-\d{2}-\d{2}$/.test(cut) && Number.isFinite(parseDate(cut).getTime())) current.cutoff = cut;
+    const cutoff = !current.manual && typeof cut === "string" && cut.slice(0, 7) === snapshot.mes
+        && /^\d{4}-\d{2}-\d{2}$/.test(cut) && Number.isFinite(parseDate(cut).getTime()) ? cut : "";
+    applySalesMeasures(current, parsed, changes, cutoff);
     current.publicationRead = snapshot.publicadoEn;
     writeStorage(snapshot.mes, JSON.stringify(current));
     if (!demo && selected === snapshot.mes) {

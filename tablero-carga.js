@@ -115,8 +115,8 @@ const MonthlySalesImport = (() => {
     customers.set(customer, balance);
   }
 
-  const activatedCount = customers =>
-    [...customers.values()].filter(customer => customer.invoiced && customer.net > 0.0001).length;
+  const isActivated = customer => customer.invoiced && customer.net > 0.0001;
+  const activatedCount = customers => [...customers.values()].filter(isActivated).length;
 
   function details(rows, header, columns, month) {
     const values = new Map();
@@ -161,8 +161,15 @@ const MonthlySalesImport = (() => {
       if (presentation) customerActivation(nutririndeCustomers, customer, amount, credit, administrative);
       count++;
     }
+    const activeCustomers = new Set();
     for (const [code, { category, kilos, customers }] of values) {
-      const activated = code === nutririndeKey ? null : activatedCount(customers);
+      let activeInCategory = 0;
+      for (const [customer, balance] of customers) {
+        if (!isActivated(balance)) continue;
+        activeCustomers.add(customer);
+        activeInCategory++;
+      }
+      const activated = code === nutririndeKey ? null : activeInCategory;
       values.set(code, { category, kilos: Math.round(kilos * 1000) / 1000, activated });
     }
     if (hasIdentifiedNutririnde && !hasAmbiguousNutririnde) {
@@ -170,7 +177,7 @@ const MonthlySalesImport = (() => {
         ...values.get(nutririndeKey), category: nutririndeName, activated: activatedCount(nutririndeCustomers)
       });
     }
-    return { values, cutoff, count };
+    return { values, cutoff, count, activeCustomers };
   }
 
   function analyze(rows, month) {
@@ -249,11 +256,16 @@ const MonthlySalesImport = (() => {
     if (!parsed) {
       throw new Error("No se encontraron campos de categoría y acumulado. Usa categoria junto con ventaKg, negociacionesKg, kpiKg o clientesActivados.");
     }
-    if (!parsed.count) {
+    const activatedUnique = parsed.activeCustomers?.size ?? data?.clientesActivadosUnicos;
+    if (activatedUnique != null && (!Number.isSafeInteger(activatedUnique) || activatedUnique < 0)) {
+      throw new Error("clientesActivadosUnicos debe ser un número entero mayor o igual a cero.");
+    }
+    if (!parsed.count && !(parsed.summary && activatedUnique != null)) {
       if (parsed.summary && rows.length > 1) return { ...parsed, needsValues: true };
       throw new Error("El JSON no tiene registros para el mes seleccionado.");
     }
-    return parsed;
+    const { values, cutoff, count, summary: summarized } = parsed;
+    return { values, cutoff, count, summary: summarized, activatedUnique };
   }
 
   function sheetRows(sheet) {
@@ -271,6 +283,8 @@ const MonthlySalesImport = (() => {
 
   function fromWorkbook(workbook, month) {
     const values = new Map();
+    const activeCustomers = new Set();
+    let hasCustomerDetails = false;
     let cutoff = "";
     let count = 0;
     let recognized = false;
@@ -279,6 +293,10 @@ const MonthlySalesImport = (() => {
         const batch = analyze(sheetRows(workbook.Sheets[name]), month);
         if (!batch) continue;
         recognized = true;
+        if (batch.count && batch.activeCustomers) {
+          hasCustomerDetails = true;
+          for (const customer of batch.activeCustomers) activeCustomers.add(customer);
+        }
         const sheetKey = key(name);
         const salesKpi = sheetKey === "kpi" || (sheetKey.startsWith("kpi") && /kilos|kg/.test(sheetKey));
         const destination = sheetKey.includes("negociacion") ? "negotiations" : salesKpi ? "volume" : "kilos";
@@ -305,7 +323,7 @@ const MonthlySalesImport = (() => {
     }
     if (!recognized) throw new Error(headerError);
     if (!count) throw new Error("No hay datos aplicables al período seleccionado.");
-    return { values, cutoff };
+    return { values, cutoff, activatedUnique: hasCustomerDetails ? activeCustomers.size : undefined };
   }
 
   // Las páginas anteriores a la carga de todo el libro siguen leyendo una hoja por vez.

@@ -1,6 +1,6 @@
 {
   "formato": "venejugos-acumulado-1",
-  "publicadoEn": "2026-12-16T13:57:45.108Z",
+  "publicadoEn": "2026-12-16T14:26:50.472Z",
   "mes": "2026-12",
   "corte": "2026-12-16",
   "ajusteCuotaPct": 2,
@@ -10,6 +10,7 @@
     "ab": 955,
     "confites": 1152
   },
+  "clientesActivadosUnicos": 960,
   "filas": [
     {
       "categoria": "CALDOS",

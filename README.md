@@ -10,6 +10,7 @@ Extrae el ZIP y abre `index.html`. Mantén las carpetas `assets` y `vendor` junt
 
 - Cambia de mes con el calendario. En diciembre de 2026 se excluyen automáticamente los feriados del 24, 25 y 31. En cada cuadro, selecciona una categoría del gráfico para ver su acumulado, meta y proyección. Cambia la escala para ver valores absolutos o porcentajes de la meta.
 - En **Carga de Excel**, adjunta el Reporte General o pega las celdas que contienen categoría, venta en kilos y clientes activados. El tablero procesa el archivo en el navegador y actualiza los tres indicadores del mes.
+- En **KPI de activaciones**, la meta general es el total de clientes del maestro Nestlé. El Reporte General permite contar cada código de cliente y dirección una sola vez si está activo en cualquier categoría Nestlé del mes. El porcentaje general divide ese conteo entre el maestro.
 - La primera apertura muestra diciembre de 2026 con las cuotas confirmadas, el ajuste del 2 % y las bases de clientes. Las ventas y los clientes activados se incorporan al cargar el Reporte General. El botón **Ver ejemplo** abre una vista de demostración. Las ediciones y los resultados ingresados se guardan en el navegador donde se usan.
 
 ## Cargar datos JSON
@@ -27,6 +28,8 @@ En **Carga de Excel**, selecciona el mes y adjunta el archivo en **Archivo de da
   ]
 }
 ```
+
+Un resumen puede incluir el campo `clientesActivadosUnicos` en el nivel principal si ya se calculó desde el detalle de ventas. Si solo se ingresan conteos por categoría, el total de activados queda pendiente hasta cargar el detalle o el total único verificado.
 
 El resumen también puede ser una lista directa o estar dentro de `data`, `datos`, `rows`, `registros`, `records` o `categorias`. Para importar una matriz, incluye los encabezados en su primera fila o en un campo `encabezados` o `headers`. Los registros actualizan los acumulados de ese mes y conservan sus cuotas y bases.
 
