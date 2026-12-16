@@ -1,8 +1,8 @@
 {
   "formato": "venejugos-acumulado-1",
-  "publicadoEn": "2026-12-15T15:47:46.922Z",
+  "publicadoEn": "2026-12-16T13:14:12.676Z",
   "mes": "2026-12",
-  "corte": "2026-12-15",
+  "corte": "2026-12-16",
   "ajusteCuotaPct": 2,
   "ajusteKpiPct": 2,
   "basesClientes": {
@@ -15,103 +15,103 @@
       "categoria": "CALDOS",
       "cuotaNegociacionesKg": 2949,
       "cuotaNegociacionesAjustadaKg": 3007.98,
-      "negociacionesKg": 1586.982,
+      "negociacionesKg": 1664.226,
       "cuotaKpiKg": 2927,
       "cuotaKpiAjustadaKg": 2985.54,
-      "kpiKg": 1586.982,
+      "kpiKg": 1664.226,
       "baseActivacion": "ab",
       "objetivoActivacionPct": 75,
-      "clientesActivados": 536
+      "clientesActivados": 553
     },
     {
       "categoria": "Sopas",
       "cuotaNegociacionesKg": 2220,
       "cuotaNegociacionesAjustadaKg": 2264.4,
-      "negociacionesKg": 1047.352,
+      "negociacionesKg": 1087.08,
       "cuotaKpiKg": 1667,
       "cuotaKpiAjustadaKg": 1700.34,
-      "kpiKg": 1047.352,
+      "kpiKg": 1087.08,
       "baseActivacion": "ab",
       "objetivoActivacionPct": 75,
-      "clientesActivados": 524
+      "clientesActivados": 542
     },
     {
       "categoria": "La Campesina",
       "cuotaNegociacionesKg": 898,
       "cuotaNegociacionesAjustadaKg": 915.96,
-      "negociacionesKg": 401.6,
+      "negociacionesKg": 418.4,
       "baseActivacion": "ab",
       "objetivoActivacionPct": 40,
-      "clientesActivados": 100
+      "clientesActivados": 102
     },
     {
       "categoria": "Cerelac",
       "cuotaNegociacionesKg": 1065,
       "cuotaNegociacionesAjustadaKg": 1086.3,
-      "negociacionesKg": 456.9,
+      "negociacionesKg": 486.4,
       "cuotaKpiKg": 904,
       "cuotaKpiAjustadaKg": 922.08,
-      "kpiKg": 456.9,
+      "kpiKg": 486.4,
       "baseActivacion": "ab",
       "objetivoActivacionPct": 40,
-      "clientesActivados": 151
+      "clientesActivados": 160
     },
     {
       "categoria": "Nestum",
       "cuotaNegociacionesKg": 368,
       "cuotaNegociacionesAjustadaKg": 375.36,
-      "negociacionesKg": 121.57,
+      "negociacionesKg": 126.27,
       "cuotaKpiKg": 317,
       "cuotaKpiAjustadaKg": 323.34,
-      "kpiKg": 121.57,
+      "kpiKg": 126.27,
       "baseActivacion": "ab",
       "objetivoActivacionPct": 30,
-      "clientesActivados": 112
+      "clientesActivados": 115
     },
     {
       "categoria": "Leche condensada",
       "cuotaNegociacionesKg": 656,
       "cuotaNegociacionesAjustadaKg": 669.12,
-      "negociacionesKg": 146.15,
+      "negociacionesKg": 185.255,
       "baseActivacion": "ab",
       "objetivoActivacionPct": 25,
-      "clientesActivados": 29
+      "clientesActivados": 31
     },
     {
       "categoria": "Nutririnde",
       "cuotaNegociacionesKg": 126,
       "cuotaNegociacionesAjustadaKg": 128.52,
-      "negociacionesKg": 89
+      "negociacionesKg": 89.4
     },
     {
       "categoria": "Sazonadores",
       "baseActivacion": "ab",
       "objetivoActivacionPct": 50,
-      "clientesActivados": 71
+      "clientesActivados": 77
     },
     {
       "categoria": "Colados",
       "baseActivacion": "ab",
       "objetivoActivacionPct": 20,
-      "clientesActivados": 12
+      "clientesActivados": 13
     },
     {
       "categoria": "Nestea",
       "baseActivacion": "ab",
       "objetivoActivacionPct": 30,
-      "clientesActivados": 77
+      "clientesActivados": 82
     },
     {
       "categoria": "Galletas",
       "baseActivacion": "confites",
       "objetivoActivacionPct": 70,
-      "clientesActivados": 579
+      "clientesActivados": 598
     },
     {
       "categoria": "Chocolates",
       "baseActivacion": "confites",
       "objetivoActivacionPct": 80,
-      "clientesActivados": 719
+      "clientesActivados": 736
     },
     {
       "categoria": "NUTRIRINDE 200 GR",
