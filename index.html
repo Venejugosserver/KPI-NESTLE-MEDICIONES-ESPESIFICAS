@@ -467,9 +467,9 @@ dialog li + li { margin-top: 7px; }
 "use strict";
 const nutririndeTarget = ["NUTRIRINDE 200 GR", 10];
 const targets = [
-  ["Caldos", 75], ["Sopas", 75], ["Sazonadores", 50], ["La Campesina", 40],
-  ["Cerelac", 40], ["Nestum", 30], ["Colados", 20], ["Nestea", 30],
-  ["Galletas", 70, "confites"], ["Chocolates", 80, "confites"], ["Leche condensada", 25],
+  ["Caldos", 75], ["Sopas", 75], ["Chocolates", 80, "confites"], ["Galletas", 70, "confites"],
+  ["Cerelac", 35], ["Nestum", 30], ["Nestea", 30], ["Leche condensada", 25],
+  ["Leche evaporada", 25], ["La Campesina", 30],
   nutririndeTarget
 ];
 const bases = { nestle: "Total Nestlé", ab: "A&B", confites: "Confites" };
@@ -517,7 +517,8 @@ function newReport() {
     negotiations: [kiloRow()],
     volume: ["Caldos", "Sopas", "Cerelac", "Nestum"].map(name => kiloRow(name)),
     activation: defaultActivity(),
-    nutririnde200Configured: true
+    nutririnde200Configured: true,
+    decemberActivationTargetsConfigured: true
   };
 }
 function exampleReport() {
@@ -534,8 +535,12 @@ function exampleReport() {
     kiloRow("Caldos", 5400, 2300), kiloRow("Sopas", 4300, 1840),
     kiloRow("Cerelac", 3500, 1510), kiloRow("Nestum", 1800, 850)
   ];
-  report.activation = report.activation.map((row, i) => ({
-    ...row, actual: [170, 144, 135, 80, 78, 64, 51, 56, 128, 150, 43, 27][i] ?? null
+  const exampleActivations = {
+    Caldos: 170, Sopas: 144, Chocolates: 150, Galletas: 128, Cerelac: 78,
+    Nestum: 64, Nestea: 56, "Leche condensada": 43, "La Campesina": 80, [nutririndeTarget[0]]: 27
+  };
+  report.activation = report.activation.map(row => ({
+    ...row, actual: exampleActivations[row.name] ?? null
   }));
   return report;
 }
@@ -567,7 +572,16 @@ function configureNutririnde(data) {
 }
 
 function configureDecember(data) {
-  if (data.december2026Configured) return false;
+  const needsActivationTargets = !data.decemberActivationTargetsConfigured;
+  if (needsActivationTargets) {
+    const categoryKey = typeof MonthlySalesImport === "undefined" ? nameKey : MonthlySalesImport.activationKey;
+    const previousCounts = new Map(data.activation.map(row => [categoryKey(row.name), row.actual]));
+    data.activation = defaultActivity().map(row => ({
+      ...row, actual: previousCounts.get(categoryKey(row.name)) ?? null
+    }));
+    data.decemberActivationTargetsConfigured = true;
+  }
+  if (data.december2026Configured) return needsActivationTargets;
   for (const [view, historyField, obsolete] of [
     ["negotiations", "negotiationImports", []],
     ["volume", "volumeImports", ["a&b", "confites"]]

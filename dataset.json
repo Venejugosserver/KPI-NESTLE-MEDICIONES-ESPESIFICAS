@@ -1,6 +1,6 @@
 {
   "formato": "venejugos-acumulado-1",
-  "publicadoEn": "2026-12-16T13:14:12.676Z",
+  "publicadoEn": "2026-12-16T13:57:45.108Z",
   "mes": "2026-12",
   "corte": "2026-12-16",
   "ajusteCuotaPct": 2,
@@ -41,7 +41,7 @@
       "cuotaNegociacionesAjustadaKg": 915.96,
       "negociacionesKg": 418.4,
       "baseActivacion": "ab",
-      "objetivoActivacionPct": 40,
+      "objetivoActivacionPct": 30,
       "clientesActivados": 102
     },
     {
@@ -53,7 +53,7 @@
       "cuotaKpiAjustadaKg": 922.08,
       "kpiKg": 486.4,
       "baseActivacion": "ab",
-      "objetivoActivacionPct": 40,
+      "objetivoActivacionPct": 35,
       "clientesActivados": 160
     },
     {
@@ -118,6 +118,12 @@
       "baseActivacion": "ab",
       "objetivoActivacionPct": 10,
       "clientesActivados": 10
+    },
+    {
+      "categoria": "Leche evaporada",
+      "baseActivacion": "ab",
+      "objetivoActivacionPct": 25,
+      "clientesActivados": 9
     }
   ]
 }
